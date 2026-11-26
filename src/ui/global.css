@@ -1,0 +1,24 @@
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: #1e1b4b;
+  color: #ffffff;
+  font-family: system-ui, sans-serif;
+}
+
+.app {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 2rem;
+}

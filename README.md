@@ -1,0 +1,102 @@
+# ToonKatha
+
+A phone and tablet app where a child's own characters star in short interactive cartoons, narrated in Hindi and English. It's a web app (Vite, Preact, TypeScript, and later PixiJS), wrapped for Android with Capacitor. Everything runs on the device. There's no backend, and no data leaves the phone.
+
+The full plan is in `..\instruction_my.txt`. Progress, one day at a time, is in `PROGRESS.md`.
+
+## The separate environment
+
+This project is kept apart from everything else on the computer:
+
+- **Packages:** every package installs into `node_modules` in this folder. Nothing is installed globally.
+- **npm cache:** `.npmrc` keeps npm's download cache in `.npm-cache` in this folder, saves exact versions, and refuses a Node version that's too old.
+- **Test browser:** Playwright's Chromium is downloaded into `node_modules/playwright-core/.local-browsers`, not into the shared folder in your user profile. The npm scripts set `PLAYWRIGHT_BROWSERS_PATH=0` to do this. Always use `npm run setup:browsers` and `npm run test:e2e`, not plain `npx playwright ...`.
+- **Shared with the computer:** only Node and Git.
+
+To start fresh, delete `node_modules` and `.npm-cache`, then run `npm ci` and `npm run setup:browsers`. To remove the environment completely, delete those two folders.
+
+## First-time setup
+
+Run these in PowerShell:
+
+```powershell
+cd C:\Tanu\WorkArea\ToonKathaApp\MyCode
+```
+
+```powershell
+npm ci
+```
+
+```powershell
+npm run setup:browsers
+```
+
+## Commands
+
+Run these inside this folder.
+
+| Command                    | What it does                                                      |
+| -------------------------- | ----------------------------------------------------------------- |
+| `npm ci`                   | Install the exact pinned packages from `package-lock.json`.       |
+| `npm install`              | Install after adding a package (saved with an exact version).     |
+| `npm run setup:browsers`   | Download Playwright's Chromium into this folder (once).           |
+| `npm run dev`              | Start the app at http://localhost:5173.                           |
+| `npm run typecheck`        | Check TypeScript types.                                           |
+| `npm run lint`             | Check code style (ESLint and Prettier).                           |
+| `npm run format`           | Fix formatting with Prettier.                                     |
+| `npm test`                 | Run the unit tests (Vitest).                                      |
+| `npm run test:e2e`         | Run the screen tests (Playwright, phone and tablet in landscape). |
+| `npm run validate:library` | Check the story library (placeholder until Day 22).               |
+| `npm run build`            | Build the website into `dist`.                                    |
+| `npm run preview`          | Serve the built `dist` folder locally.                            |
+| `npx cap sync android`     | Copy the latest build into the Android app (from Day 18).         |
+| `npx cap run android`      | Install and start the app on the connected phone (from Day 18).   |
+| `npx cap open android`     | Open the Android project in Android Studio (from Day 18).         |
+
+## Versions
+
+Tools on the computer (used on Day 1):
+
+| Tool | Version                          |
+| ---- | -------------------------------- |
+| Node | 24.20.0 (needs 22.12.0 or newer) |
+| npm  | 11.19.0                          |
+| Git  | 2.56.0.windows.3                 |
+
+Packages (pinned exactly in `package.json`). This table must match `package.json`.
+
+| Package                  | Version | Type | Used for                                        |
+| ------------------------ | ------- | ---- | ----------------------------------------------- |
+| `preact`                 | 11.2.0  | app  | UI components                                   |
+| `vite`                   | 8.4.0   | dev  | Dev server and build                            |
+| `@preact/preset-vite`    | 2.10.6  | dev  | Preact support in Vite                          |
+| `typescript`             | 6.0.3   | dev  | Types                                           |
+| `vitest`                 | 5.1.2   | dev  | Unit tests                                      |
+| `jsdom`                  | 31.0.1  | dev  | Browser-like page for unit tests                |
+| `@playwright/test`       | 1.65.1  | dev  | Screen tests (Chromium build 1255)              |
+| `eslint`                 | 10.15.0 | dev  | Code checks                                     |
+| `@eslint/js`             | 10.0.1  | dev  | ESLint's recommended rules                      |
+| `typescript-eslint`      | 8.74.0  | dev  | ESLint for TypeScript                           |
+| `eslint-config-prettier` | 10.1.8  | dev  | Turns off ESLint rules that clash with Prettier |
+| `prettier`               | 3.10.1  | dev  | Formatting                                      |
+| `globals`                | 17.14.0 | dev  | Browser and Node globals for ESLint             |
+| `cross-env`              | 10.1.0  | dev  | Sets `PLAYWRIGHT_BROWSERS_PATH` on Windows      |
+| `@types/node`            | 24.19.4 | dev  | Node types for config files                     |
+
+TypeScript is on 6.0.3, not 7.x, because `typescript-eslint` 8.74.0 supports TypeScript below 6.1 only.
+
+None of these packages ship inside the app or make network requests from it. Only `preact` is in the app bundle.
+
+## Folders
+
+| Folder        | What goes there                                           |
+| ------------- | --------------------------------------------------------- |
+| `src/engine`  | Stage, puppets, moves, timeline, camera, audio            |
+| `src/story`   | Story patterns, generator, checker, grammar               |
+| `src/ui`      | Screens and components                                    |
+| `src/storage` | Saving on the device (IndexedDB)                          |
+| `assets`      | Real art and narration that replace the placeholders      |
+| `test-assets` | Test photos that you add yourself                         |
+| `tests/unit`  | Vitest unit tests                                         |
+| `tests/e2e`   | Playwright screen tests                                   |
+| `scripts`     | Command-line tools (library validator, export and import) |
