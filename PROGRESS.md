@@ -168,3 +168,59 @@
 **For you:** nothing needed today.
 
 **Next:** Day 4, the stage.
+
+## Day 4 - The stage
+
+**Status:** done (2026-11-27)
+
+**What was built**
+
+- **`src/engine/layout.ts`:** the stage layout maths.
+  - The stage is designed at 1600 × 900 stage units. This "safe area" always fits on screen and stays centred.
+  - Wider screens (phones) see more background on the sides, and taller screens (tablets) see more above and below.
+  - Backgrounds are drawn at 2400 × 1200, which covers every landscape shape from 4:3 tablets to 21:9 phones.
+- **`src/engine/stage.ts`:** the PixiJS stage.
+  - It fills its host element and follows window resizes.
+  - It draws at the screen's pixel density, up to 2×, to stay fast on cheap phones.
+  - It has three layers, from back to front: background, characters and captions.
+  - Inside the stage, a world container is scaled and moved by the layout.
+- **`src/engine/backgrounds.ts`:** three placeholder backgrounds drawn with simple shapes: forest, river and night sky.
+  - The night sky's stars are placed with the seeded `Random`, so they're the same on every run.
+  - `GROUND_Y = 760` marks where characters will stand.
+- **`src/ui/StageView.tsx`:** a Preact component that creates and destroys the stage. App now shows the stage full screen.
+  - The "ToonKatha" heading is still there, hidden visually but readable by screen readers.
+  - `?bg=river` or `?bg=night-sky` in the address picks a placeholder background, for trying them out and for tests. Unknown values fall back to the forest.
+
+**Test results**
+
+- **Typecheck:** passed.
+- **Lint:** passed.
+- **Unit tests:** 129 passed, 0 failed. 23 are new today, covering layout maths on 5 screen sizes, background coverage, the backgrounds and the `?bg=` choice.
+- **Screen tests:** 12 passed, 0 failed (phone and tablet). 10 are new:
+  - **Screenshots:** of all 3 backgrounds on both sizes. Each test also checks that the canvas covers the whole screen.
+  - **Resizing:** the stage follows a change in window size.
+  - **No outside requests:** the stage makes no requests outside the app.
+- **Build:** passed. The app bundle is about 110 KB gzipped.
+- **Screenshot review:** I looked at all 6 reference screenshots. The backgrounds fill the screen on both sizes, with no black bars.
+
+**Problems found and fixed today**
+
+- **Screen tests timed out when run in parallel:** 3 to 8 failed with several browsers at once, and even with 2.
+  - Run one at a time, all 12 pass in about 60 seconds.
+  - The cause: the test browser draws WebGL in software on the CPU, so parallel browsers starve each other.
+  - The fix is `workers: 1` in `playwright.config.ts`. No test was changed or loosened.
+- **The river was below the visible area:** on the phone screenshot it sat almost completely below the screen, because I had drawn it below the safe area. It's now inside the safe area, and its screenshots were made again.
+- **`-0` instead of `0`:** for a screen with no extra space, the layout's visible area started at `-0`. A unit test caught it, and the code now gives `0`.
+
+**Decisions**
+
+- **New package:** `pixi.js` 8.23.0. It only fetches files the app asks it to load. The new screen test checks that the stage makes no requests outside the app, and Day 89 adds the full privacy test.
+- **WebGL is chosen first (`preference: 'webgl'`):** it works on all Android phones. PixiJS also includes a WebGPU renderer, but it isn't used.
+- **The Day 1 App unit test now replaces the stage with a stand-in:** jsdom has no WebGL. Its check (the app name heading) is unchanged. The Day 1 screen test is unchanged and still passes.
+- **Portrait isn't supported:** a test records that the background doesn't cover a portrait screen. Day 17 adds the full-screen, landscape-only handling.
+
+**Left over:** nothing.
+
+**For you:** if you like, run `npm run dev` and open the three `?bg=` addresses from the README to see the stage. On a phone this only works after Day 18 (the Android app).
+
+**Next:** Day 5, assets and placeholder characters.

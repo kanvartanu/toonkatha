@@ -2,7 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  fullyParallel: true,
+  // One browser at a time: the stage uses WebGL, which the test browser draws
+  // in software on the CPU. Several at once starve each other and time out.
+  workers: 1,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
   use: {

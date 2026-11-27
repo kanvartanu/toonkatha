@@ -35,23 +35,24 @@ npm run setup:browsers
 
 Run these inside this folder.
 
-| Command                    | What it does                                                      |
-| -------------------------- | ----------------------------------------------------------------- |
-| `npm ci`                   | Install the exact pinned packages from `package-lock.json`.       |
-| `npm install`              | Install after adding a package (saved with an exact version).     |
-| `npm run setup:browsers`   | Download Playwright's Chromium into this folder (once).           |
-| `npm run dev`              | Start the app at http://localhost:5173.                           |
-| `npm run typecheck`        | Check TypeScript types.                                           |
-| `npm run lint`             | Check code style (ESLint and Prettier).                           |
-| `npm run format`           | Fix formatting with Prettier.                                     |
-| `npm test`                 | Run the unit tests (Vitest).                                      |
-| `npm run test:e2e`         | Run the screen tests (Playwright, phone and tablet in landscape). |
-| `npm run validate:library` | Check the story library (placeholder until Day 22).               |
-| `npm run build`            | Build the website into `dist`.                                    |
-| `npm run preview`          | Serve the built `dist` folder locally.                            |
-| `npx cap sync android`     | Copy the latest build into the Android app (from Day 18).         |
-| `npx cap run android`      | Install and start the app on the connected phone (from Day 18).   |
-| `npx cap open android`     | Open the Android project in Android Studio (from Day 18).         |
+| Command                                  | What it does                                                                                                                          |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm ci`                                 | Install the exact pinned packages from `package-lock.json`.                                                                           |
+| `npm install`                            | Install after adding a package (saved with an exact version).                                                                         |
+| `npm run setup:browsers`                 | Download Playwright's Chromium into this folder (once).                                                                               |
+| `npm run dev`                            | Start the app at http://localhost:5173.                                                                                               |
+| `npm run typecheck`                      | Check TypeScript types.                                                                                                               |
+| `npm run lint`                           | Check code style (ESLint and Prettier).                                                                                               |
+| `npm run format`                         | Fix formatting with Prettier.                                                                                                         |
+| `npm test`                               | Run the unit tests (Vitest).                                                                                                          |
+| `npm run test:e2e`                       | Run the screen tests (Playwright, phone and tablet in landscape).                                                                     |
+| `npm run validate:library`               | Check the story library (placeholder until Day 22).                                                                                   |
+| `npm run build`                          | Build the website into `dist`.                                                                                                        |
+| `npm run preview`                        | Serve the built `dist` folder locally.                                                                                                |
+| `npm run test:e2e -- --update-snapshots` | Save new reference screenshots after a deliberate visual change. Look at the new images in `tests/e2e/*-snapshots` before committing. |
+| `npx cap sync android`                   | Copy the latest build into the Android app (from Day 18).                                                                             |
+| `npx cap run android`                    | Install and start the app on the connected phone (from Day 18).                                                                       |
+| `npx cap open android`                   | Open the Android project in Android Studio (from Day 18).                                                                             |
 
 ## Versions
 
@@ -69,6 +70,7 @@ Packages (pinned exactly in `package.json`). This table must match `package.json
 | ------------------------ | ------- | ---- | ----------------------------------------------- |
 | `preact`                 | 11.2.0  | app  | UI components                                   |
 | `zod`                    | 4.6.7   | app  | Checking data formats (added Day 2)             |
+| `pixi.js`                | 8.23.0  | app  | Drawing the cartoon stage with WebGL (Day 4)    |
 | `vite`                   | 8.4.0   | dev  | Dev server and build                            |
 | `@preact/preset-vite`    | 2.10.6  | dev  | Preact support in Vite                          |
 | `typescript`             | 6.0.3   | dev  | Types                                           |
@@ -86,7 +88,7 @@ Packages (pinned exactly in `package.json`). This table must match `package.json
 
 TypeScript is on 6.0.3, not 7.x, because `typescript-eslint` 8.74.0 supports TypeScript below 6.1 only.
 
-Only the `app` packages (`preact` and `zod`) go into the app bundle. None of the packages make network requests from the app.
+Only the `app` packages (`preact`, `zod` and `pixi.js`) go into the app bundle. None of the packages make network requests from the app. PixiJS only fetches files the app asks it to load, and a screen test checks that the stage makes no requests outside the app.
 
 ## Folders
 
@@ -107,3 +109,15 @@ Only the `app` packages (`preact` and `zod`) go into the app bundle. None of the
 ## Rules the tools enforce
 
 - **All randomness goes through `src/random.ts`.** ESLint fails if `Math.random`, `crypto.getRandomValues`, `crypto.randomUUID`, `crypto.randomBytes` or `crypto.randomInt` is used anywhere else. Seeded randomness is what lets the same seed always give the same episode.
+- **Screen tests run one browser at a time.** The stage uses WebGL, which the test browser draws in software on the CPU. Several browsers at once starve each other and time out. This is set with `workers: 1` in `playwright.config.ts`.
+- **Reference screenshots belong to one operating system.** They're saved as `*-win32.png`. On another system, Playwright would need its own set.
+
+## Trying the stage
+
+`npm run dev` shows the stage with the forest background. To see the other placeholder backgrounds, add `?bg=` to the address:
+
+- http://localhost:5173/?bg=forest
+- http://localhost:5173/?bg=river
+- http://localhost:5173/?bg=night-sky
+
+The stage only works in landscape. Turn the phone sideways, or make the browser window wider than it is tall. A "please turn your phone" screen comes on Day 17.
