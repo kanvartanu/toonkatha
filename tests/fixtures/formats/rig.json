@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "gajju-rig",
+  "size": { "width": 300, "height": 300 },
+  "joints": [
+    { "id": "root", "parent": null, "position": { "x": 150, "y": 250 } },
+    { "id": "body", "parent": "root", "position": { "x": 150, "y": 180 } },
+    { "id": "head", "parent": "body", "position": { "x": 150, "y": 90 } },
+    { "id": "arm-left", "parent": "body", "position": { "x": 100, "y": 170 } },
+    { "id": "arm-right", "parent": "body", "position": { "x": 200, "y": 170 } },
+    { "id": "leg-left", "parent": "root", "position": { "x": 120, "y": 290 } },
+    { "id": "leg-right", "parent": "root", "position": { "x": 180, "y": 290 } },
+    { "id": "tail", "parent": "body", "position": { "x": 250, "y": 200 } }
+  ],
+  "mouth": { "x": 150, "y": 110 }
+}

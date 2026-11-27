@@ -68,6 +68,7 @@ Packages (pinned exactly in `package.json`). This table must match `package.json
 | Package                  | Version | Type | Used for                                        |
 | ------------------------ | ------- | ---- | ----------------------------------------------- |
 | `preact`                 | 11.2.0  | app  | UI components                                   |
+| `zod`                    | 4.6.7   | app  | Checking data formats (added Day 2)             |
 | `vite`                   | 8.4.0   | dev  | Dev server and build                            |
 | `@preact/preset-vite`    | 2.10.6  | dev  | Preact support in Vite                          |
 | `typescript`             | 6.0.3   | dev  | Types                                           |
@@ -85,18 +86,20 @@ Packages (pinned exactly in `package.json`). This table must match `package.json
 
 TypeScript is on 6.0.3, not 7.x, because `typescript-eslint` 8.74.0 supports TypeScript below 6.1 only.
 
-None of these packages ship inside the app or make network requests from it. Only `preact` is in the app bundle.
+Only the `app` packages (`preact` and `zod`) go into the app bundle. None of the packages make network requests from the app.
 
 ## Folders
 
-| Folder        | What goes there                                           |
-| ------------- | --------------------------------------------------------- |
-| `src/engine`  | Stage, puppets, moves, timeline, camera, audio            |
-| `src/story`   | Story patterns, generator, checker, grammar               |
-| `src/ui`      | Screens and components                                    |
-| `src/storage` | Saving on the device (IndexedDB)                          |
-| `assets`      | Real art and narration that replace the placeholders      |
-| `test-assets` | Test photos that you add yourself                         |
-| `tests/unit`  | Vitest unit tests                                         |
-| `tests/e2e`   | Playwright screen tests                                   |
-| `scripts`     | Command-line tools (library validator, export and import) |
+| Folder           | What goes there                                           |
+| ---------------- | --------------------------------------------------------- |
+| `src/formats`    | Data formats (zod schemas and their TypeScript types)     |
+| `src/engine`     | Stage, puppets, moves, timeline, camera, audio            |
+| `src/story`      | Story patterns, generator, checker, grammar               |
+| `src/ui`         | Screens and components                                    |
+| `src/storage`    | Saving on the device (IndexedDB)                          |
+| `assets`         | Real art and narration that replace the placeholders      |
+| `test-assets`    | Test photos that you add yourself                         |
+| `tests/unit`     | Vitest unit tests                                         |
+| `tests/e2e`      | Playwright screen tests                                   |
+| `tests/fixtures` | Sample files used by the tests                            |
+| `scripts`        | Command-line tools (library validator, export and import) |

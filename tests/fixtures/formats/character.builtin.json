@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "gajju",
+  "kind": "builtin",
+  "name": { "en": "Gajju", "hi": "गज्जू" },
+  "nameAudio": { "kind": "clip", "clipId": "name-gajju" },
+  "gender": "male",
+  "traits": ["brave"],
+  "artId": "char-gajju",
+  "rigId": "gajju-rig"
+}

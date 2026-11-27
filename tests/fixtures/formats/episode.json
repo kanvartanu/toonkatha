@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "id": "pair-1-ep-3",
+  "pairId": "pair-1",
+  "number": 3,
+  "seed": "gajju|mishti|3|a1b2c3",
+  "patternId": "river-crossing",
+  "title": { "en": "The Lantern by the River", "hi": "नदी किनारे की लालटेन" },
+  "characters": ["gajju", "mishti"],
+  "placeId": "river",
+  "givesItemId": "lantern",
+  "usesItemIds": [],
+  "startSceneId": "start",
+  "scenes": [
+    {
+      "id": "start",
+      "steps": [
+        {
+          "type": "line",
+          "speaker": "narrator",
+          "text": {
+            "en": "Gajju and Mishti reach the river.",
+            "hi": "गज्जू और मिष्टी नदी पर पहुँचते हैं।"
+          },
+          "audio": { "en": "ep3-l1-en", "hi": "ep3-l1-hi" }
+        },
+        { "type": "move", "actor": "gajju", "move": "walk", "to": "center" }
+      ],
+      "next": {
+        "type": "choice",
+        "choice": {
+          "id": "cross",
+          "prompt": {
+            "speaker": "narrator",
+            "text": { "en": "How should they cross?", "hi": "वे नदी कैसे पार करें?" },
+            "audio": { "en": "ep3-l2-en", "hi": "ep3-l2-hi" }
+          },
+          "options": [
+            {
+              "id": "boat",
+              "label": { "en": "Boat", "hi": "नाव" },
+              "pictureId": "pic-boat",
+              "goTo": "by-boat",
+              "setFlag": "took-boat"
+            },
+            {
+              "id": "bridge",
+              "label": { "en": "Bridge", "hi": "पुल" },
+              "pictureId": "pic-bridge",
+              "goTo": "by-bridge"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "by-boat",
+      "steps": [
+        {
+          "type": "line",
+          "speaker": "mishti",
+          "text": { "en": "Into the boat!", "hi": "नाव में चलो!" },
+          "audio": { "en": "ep3-l3-en", "hi": "ep3-l3-hi" }
+        }
+      ],
+      "next": { "type": "scene", "sceneId": "lantern" }
+    },
+    {
+      "id": "by-bridge",
+      "steps": [
+        {
+          "type": "line",
+          "speaker": "gajju",
+          "text": { "en": "Let's take the bridge!", "hi": "चलो पुल से चलते हैं!" },
+          "audio": { "en": "ep3-l4-en", "hi": "ep3-l4-hi" }
+        },
+        { "type": "move", "actor": "gajju", "move": "walk", "to": "right" }
+      ],
+      "next": { "type": "scene", "sceneId": "lantern" }
+    },
+    {
+      "id": "lantern",
+      "steps": [
+        {
+          "type": "line",
+          "speaker": "narrator",
+          "text": { "en": "The boat rocks gently.", "hi": "नाव धीरे-धीरे झूलती है।" },
+          "audio": { "en": "ep3-l5-en", "hi": "ep3-l5-hi" },
+          "when": { "flag": "took-boat", "is": true }
+        },
+        {
+          "type": "line",
+          "speaker": "narrator",
+          "text": {
+            "en": "On the other side, they find a lantern!",
+            "hi": "उस पार उन्हें एक लालटेन मिलती है!"
+          },
+          "audio": { "en": "ep3-l6-en", "hi": "ep3-l6-hi" }
+        },
+        { "type": "giveItem", "itemId": "lantern" },
+        { "type": "sound", "clipId": "sfx-sparkle" }
+      ],
+      "next": { "type": "end" }
+    }
+  ]
+}

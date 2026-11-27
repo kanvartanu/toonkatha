@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "mishti",
+  "kind": "drawn",
+  "name": { "en": "Mishti" },
+  "nameAudio": { "kind": "recording", "recordingId": "rec-1" },
+  "gender": "female",
+  "traits": ["swim", "fast"],
+  "drawingId": "drawing-1",
+  "rigId": "drawing-1-rig"
+}

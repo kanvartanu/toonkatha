@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "dadi",
+  "kind": "photo",
+  "name": { "en": "Dadi", "hi": "दादी" },
+  "nameAudio": { "kind": "clip", "clipId": "name-dadi" },
+  "gender": "female",
+  "traits": ["brave"],
+  "faceId": "face-1",
+  "bodyId": "astronaut",
+  "faceScale": 1
+}

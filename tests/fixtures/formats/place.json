@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "river",
+  "name": { "en": "river", "hi": "नदी" },
+  "hindiGender": "female",
+  "backgroundId": "bg-river",
+  "musicId": "music-river",
+  "tags": ["land", "water"]
+}

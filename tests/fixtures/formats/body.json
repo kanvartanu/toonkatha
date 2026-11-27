@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "astronaut",
+  "name": { "en": "Astronaut", "hi": "अंतरिक्ष यात्री" },
+  "artId": "body-astronaut",
+  "rigId": "astronaut-rig",
+  "size": { "width": 400, "height": 600 },
+  "neck": { "x": 200, "y": 150 },
+  "faceSize": 160,
+  "traits": ["brave"]
+}

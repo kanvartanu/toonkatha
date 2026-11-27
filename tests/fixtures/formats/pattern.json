@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "id": "river-crossing",
+  "approved": false,
+  "title": { "en": "Across the River", "hi": "नदी के उस पार" },
+  "fits": { "traits": [], "placeTags": ["water"] },
+  "item": { "gives": true, "needsKind": null },
+  "beginning": [
+    {
+      "speaker": "narrator",
+      "versions": [
+        {
+          "id": "begin-1",
+          "en": "{hero} and {friend} go for a walk by the {place}.",
+          "hi": "{hero} और {friend} {place} के किनारे सैर करने जाते हैं।"
+        },
+        {
+          "id": "begin-2",
+          "en": "One sunny morning, {hero} and {friend} visit the {place}.",
+          "hi": "एक धूप भरी सुबह, {hero} और {friend} {place} पर आते हैं।"
+        }
+      ]
+    }
+  ],
+  "problem": [
+    {
+      "speaker": "narrator",
+      "versions": [
+        { "id": "problem-1", "en": "A wide river is in the way!", "hi": "रास्ते में एक चौड़ी नदी है!" }
+      ]
+    }
+  ],
+  "choicePoints": [
+    {
+      "id": "cross",
+      "prompt": {
+        "speaker": "narrator",
+        "versions": [{ "id": "cross-ask", "en": "How will they cross?", "hi": "वे नदी कैसे पार करेंगे?" }]
+      },
+      "options": [
+        {
+          "id": "boat",
+          "label": { "en": "Boat", "hi": "नाव" },
+          "pictureId": "pic-boat",
+          "setFlag": "took-boat",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "versions": [
+                {
+                  "id": "boat-1",
+                  "en": "They hop into a little boat.",
+                  "hi": "वे एक छोटी नाव में बैठ जाते हैं।"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "swim",
+          "label": { "en": "Swim", "hi": "तैरना" },
+          "pictureId": "pic-swim",
+          "needsTrait": "swim",
+          "lines": [
+            {
+              "speaker": "hero",
+              "versions": [
+                { "id": "swim-1", "en": "Come on, let's swim across!", "hi": "चलो, तैर कर चलते हैं!" }
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "speaker": "narrator",
+          "versions": [
+            {
+              "id": "cross-after",
+              "en": "Soon they are on the other side.",
+              "hi": "जल्दी ही वे उस पार पहुँच जाते हैं।"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "path",
+      "prompt": {
+        "speaker": "narrator",
+        "versions": [{ "id": "path-ask", "en": "Which way now?", "hi": "अब किस तरफ़?" }]
+      },
+      "options": [
+        {
+          "id": "flowers",
+          "label": { "en": "Flowers", "hi": "फूल" },
+          "pictureId": "pic-flowers",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "versions": [
+                {
+                  "id": "flowers-1",
+                  "en": "They follow a path of flowers.",
+                  "hi": "वे फूलों वाले रास्ते पर चलते हैं।"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "stones",
+          "label": { "en": "Stones", "hi": "पत्थर" },
+          "pictureId": "pic-stones",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "versions": [
+                {
+                  "id": "stones-1",
+                  "en": "They jump from stone to stone.",
+                  "hi": "वे एक पत्थर से दूसरे पत्थर पर कूदते हैं।"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "after": []
+    },
+    {
+      "id": "light",
+      "prompt": {
+        "speaker": "friend",
+        "versions": [{ "id": "light-ask", "en": "What is that light?", "hi": "वह रोशनी क्या है?" }]
+      },
+      "options": [
+        {
+          "id": "tree",
+          "label": { "en": "Tree", "hi": "पेड़" },
+          "pictureId": "pic-tree",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "versions": [
+                {
+                  "id": "tree-1",
+                  "en": "They look up into the tree.",
+                  "hi": "वे पेड़ की ओर ऊपर देखते हैं।"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bush",
+          "label": { "en": "Bush", "hi": "झाड़ी" },
+          "pictureId": "pic-bush",
+          "lines": [
+            {
+              "speaker": "narrator",
+              "versions": [
+                {
+                  "id": "bush-1",
+                  "en": "They peek under a bush.",
+                  "hi": "वे झाड़ी के नीचे झाँकते हैं।"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "speaker": "narrator",
+          "when": { "flag": "took-boat", "is": true },
+          "versions": [
+            {
+              "id": "boat-waits",
+              "en": "Their little boat waits by the river.",
+              "hi": "उनकी छोटी नाव नदी किनारे इंतज़ार कर रही है।"
+            }
+          ]
+        },
+        {
+          "speaker": "narrator",
+          "versions": [{ "id": "found-item", "en": "Look, a {item}!", "hi": "देखो, एक {item}!" }]
+        }
+      ]
+    }
+  ],
+  "ending": [
+    {
+      "speaker": "hero",
+      "versions": [{ "id": "end-1", "en": "Let's take it home!", "hi": "चलो, इसे घर ले चलें!" }]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "pairId": "pair-1",
+  "items": [{ "itemId": "lantern", "fromEpisode": 3 }]
+}

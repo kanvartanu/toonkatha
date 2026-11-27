@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "lantern",
+  "name": { "en": "lantern", "hi": "लालटेन" },
+  "hindiGender": "female",
+  "iconId": "item-lantern",
+  "kinds": ["light"]
+}
