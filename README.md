@@ -66,29 +66,30 @@ Tools on the computer (used on Day 1):
 
 Packages (pinned exactly in `package.json`). This table must match `package.json`.
 
-| Package                  | Version | Type | Used for                                        |
-| ------------------------ | ------- | ---- | ----------------------------------------------- |
-| `preact`                 | 11.2.0  | app  | UI components                                   |
-| `zod`                    | 4.6.7   | app  | Checking data formats (added Day 2)             |
-| `pixi.js`                | 8.23.0  | app  | Drawing the cartoon stage with WebGL (Day 4)    |
-| `vite`                   | 8.4.0   | dev  | Dev server and build                            |
-| `@preact/preset-vite`    | 2.10.6  | dev  | Preact support in Vite                          |
-| `typescript`             | 6.0.3   | dev  | Types                                           |
-| `vitest`                 | 5.1.2   | dev  | Unit tests                                      |
-| `jsdom`                  | 31.0.1  | dev  | Browser-like page for unit tests                |
-| `@playwright/test`       | 1.65.1  | dev  | Screen tests (Chromium build 1255)              |
-| `eslint`                 | 10.15.0 | dev  | Code checks                                     |
-| `@eslint/js`             | 10.0.1  | dev  | ESLint's recommended rules                      |
-| `typescript-eslint`      | 8.74.0  | dev  | ESLint for TypeScript                           |
-| `eslint-config-prettier` | 10.1.8  | dev  | Turns off ESLint rules that clash with Prettier |
-| `prettier`               | 3.10.1  | dev  | Formatting                                      |
-| `globals`                | 17.14.0 | dev  | Browser and Node globals for ESLint             |
-| `cross-env`              | 10.1.0  | dev  | Sets `PLAYWRIGHT_BROWSERS_PATH` on Windows      |
-| `@types/node`            | 24.19.4 | dev  | Node types for config files                     |
+| Package                  | Version | Type | Used for                                                                     |
+| ------------------------ | ------- | ---- | ---------------------------------------------------------------------------- |
+| `preact`                 | 11.2.0  | app  | UI components                                                                |
+| `zod`                    | 4.6.7   | app  | Checking data formats (added Day 2)                                          |
+| `pixi.js`                | 8.23.0  | app  | Drawing the cartoon stage with WebGL (Day 4)                                 |
+| `delaunator`             | 5.1.0   | app  | Triangulating character meshes (Day 6). Brings in `robust-predicates` 3.0.3. |
+| `vite`                   | 8.4.0   | dev  | Dev server and build                                                         |
+| `@preact/preset-vite`    | 2.10.6  | dev  | Preact support in Vite                                                       |
+| `typescript`             | 6.0.3   | dev  | Types                                                                        |
+| `vitest`                 | 5.1.2   | dev  | Unit tests                                                                   |
+| `jsdom`                  | 31.0.1  | dev  | Browser-like page for unit tests                                             |
+| `@playwright/test`       | 1.65.1  | dev  | Screen tests (Chromium build 1255)                                           |
+| `eslint`                 | 10.15.0 | dev  | Code checks                                                                  |
+| `@eslint/js`             | 10.0.1  | dev  | ESLint's recommended rules                                                   |
+| `typescript-eslint`      | 8.74.0  | dev  | ESLint for TypeScript                                                        |
+| `eslint-config-prettier` | 10.1.8  | dev  | Turns off ESLint rules that clash with Prettier                              |
+| `prettier`               | 3.10.1  | dev  | Formatting                                                                   |
+| `globals`                | 17.14.0 | dev  | Browser and Node globals for ESLint                                          |
+| `cross-env`              | 10.1.0  | dev  | Sets `PLAYWRIGHT_BROWSERS_PATH` on Windows                                   |
+| `@types/node`            | 24.19.4 | dev  | Node types for config files                                                  |
 
 TypeScript is on 6.0.3, not 7.x, because `typescript-eslint` 8.74.0 supports TypeScript below 6.1 only.
 
-Only the `app` packages (`preact`, `zod` and `pixi.js`) go into the app bundle. None of the packages make network requests from the app. PixiJS only fetches files the app asks it to load, and a screen test checks that the stage makes no requests outside the app.
+Only the `app` packages (`preact`, `zod`, `pixi.js` and `delaunator`) go into the app bundle. None of the packages make network requests from the app. PixiJS only fetches files the app asks it to load, and a screen test checks that the stage makes no requests outside the app.
 
 ## Folders
 
@@ -139,3 +140,16 @@ All art goes through `assets/manifest.json`. To replace a character's placeholde
 - http://localhost:5173/?bg=night-sky
 
 The stage only works in landscape. Turn the phone sideways, or make the browser window wider than it is tall. A "please turn your phone" screen comes on Day 17.
+
+### The mesh debug view
+
+Characters are drawn as triangle meshes, so they can bend later. To see the triangles, open http://localhost:5173/?debug=mesh. You can combine it with a background, as in `?debug=mesh&bg=river`. The view shows:
+
+- **The triangles:** red lines over each character, with the mesh points in blue.
+- **A report panel, with these numbers for each character:**
+  - triangles and points
+  - drawing pixels that no triangle covers (must be 0)
+  - flat, flipped or overlapping triangles (must be 0)
+  - how much the mesh drawing differs from the original parts (must be under 1%)
+
+The panel says "pass" or "FAIL".

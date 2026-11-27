@@ -44,6 +44,10 @@ export class Stage {
     return new Stage(app);
   }
 
+  get renderer() {
+    return this.app.renderer;
+  }
+
   get layout(): StageLayout {
     return this.currentLayout;
   }

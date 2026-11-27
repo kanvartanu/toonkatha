@@ -29,6 +29,16 @@ body {
   display: block;
 }
 
+.debug-panel {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.7);
+  font: 12px/1.4 monospace;
+  pointer-events: none;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

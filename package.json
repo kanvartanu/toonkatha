@@ -20,6 +20,7 @@
     "validate:library": "node scripts/validate-library.mjs"
   },
   "dependencies": {
+    "delaunator": "5.1.0",
     "pixi.js": "8.23.0",
     "preact": "11.2.0",
     "zod": "4.6.7"

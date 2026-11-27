@@ -298,3 +298,89 @@
 **For you:** if you like, run `npm run dev` and look at the two placeholder characters. When your real BulutvKids character art is ready, the README's "Replacing placeholder art" steps show how to swap it in with no code changes.
 
 **Next:** Day 6, puppet mesh I.
+
+## Day 6 - Puppet mesh I
+
+**Status:** done (2026-11-27)
+
+**What was built**
+
+- **`src/engine/mesh/outline.ts`:** working from the picture to its outline.
+  - **The mask:** a yes/no picture made from the image's transparency.
+  - **Growing:** the shape grows by a margin.
+  - **Tracing:** outlines are traced along pixel edges, both outer edges and holes. Shapes that only touch at a corner stay separate.
+  - **Smoothing:** the Douglas-Peucker method, which never moves the outline more than a set tolerance.
+  - **Densifying:** every corner is kept, and points are added along long sides, so sharp tips like ears are never cut off.
+- **`src/engine/mesh/build.ts`:** turns the mask into triangles.
+  - It takes points along the outline plus a grid of points inside, and triangulates them with Delaunay (the `delaunator` package).
+  - It keeps a triangle when its middle is inside the shape and the middles of its sides are inside a slightly bigger shape.
+  - The settings, in picture pixels at 2 per unit: points 14 units apart, a margin of 2 units, and a smoothing tolerance of 1 unit. The tolerance has to be smaller than the margin, so the mesh edge can never cut into the drawing.
+- **`src/engine/mesh/check.ts`:** checks a mesh and reports:
+  - drawing pixels that no triangle covers
+  - pixels covered twice
+  - flat triangles
+  - triangles facing the wrong way
+- **`src/engine/mesh-view.ts`:** puts the mesh on screen.
+  - The character's parts are rendered in their rest pose into one picture with PixiJS, and the transparency is read back.
+  - The mesh is built from that, and the character is drawn as a PixiJS `MeshSimple` with the picture as its texture.
+  - It also makes a wireframe for the debug view, and compares the mesh drawing with the parts drawing pixel by pixel.
+- **The stage now draws characters as meshes.**
+- **The debug view, `?debug=mesh`:** shows the triangles over each character and a report panel that says "pass" or "FAIL". This view is where Day 7's pin dragging will go.
+
+**Results on the real characters**
+
+- **Gajju:** 676 triangles from 422 points.
+- **Mishti:** 615 triangles from 396 points.
+- **Both:** 0 uncovered pixels, 0 bad or overlapping triangles, and a 0.00% difference from the parts, over more than 10,000 compared pixels each.
+
+**Test results**
+
+- **Typecheck:** passed.
+- **Lint:** passed.
+- **Unit tests:** 249 passed, 0 failed. 59 are new today:
+  - **10 sample shapes**, each covered with no pixel missed, with no bad or overlapping triangles, and staying close to the shape. The shapes:
+    - rectangle, circle, L-shape and star
+    - ring (a shape with a hole)
+    - two separate blobs
+    - a thin diagonal bar
+    - a body with two legs
+    - a single pixel
+    - two squares that touch only at a corner
+  - **Holes and gaps:** a ring's hole stays open, a wide gap between legs stays open, and separate shapes stay separate.
+  - **The outline steps:** tracing, smoothing (never more than the tolerance) and densifying (corners kept).
+  - **The checker:** it catches a missing triangle, a duplicated one and a flipped one.
+  - **The debug view's pass/fail rule.**
+- **Screen tests:** 18 passed, 0 failed, on two full runs in a row.
+  - **The 6 Day 5 reference screenshots still match, unchanged,** now that characters are drawn as meshes. This is the "looks the same as the image" check.
+  - **The debug view:** both characters pass, with no page errors.
+  - **A negative control:** with half of Gajju's triangles removed on purpose, the comparison reports a large difference (over 20%), so the 0.00% isn't vacuous.
+- **Build:** passed.
+- **Screenshot review:** I looked at the debug view. The mesh follows each outline, including Mishti's ear tips and tail, with points spread through the inside.
+
+**Problems found and fixed today**
+
+- **My first coverage checker reported 7 to 28 uncovered pixels**, and some overlaps, on most sample shapes.
+  - Every one of them sat exactly on a diagonal side shared by two triangles.
+  - The checker divided by the triangle area and worked out the third weight by subtraction, so rounding errors let both triangles claim the pixel, or neither.
+  - The fix is to test each side on its own with no division. It was a bug in the checker, not the mesh.
+- **The bad-triangle count took the first triangle's direction as correct:** one flipped triangle at the start showed as 59 bad ones. It now goes by the direction most triangles face.
+- **Two design problems I caught before running anything:**
+  - Spacing outline points evenly could cut off sharp tips. Now every corner is kept.
+  - Requiring the middles of triangle sides to be inside the shape could have left holes where the outline curves inward. Side middles are now checked against a slightly bigger shape.
+
+**Decisions**
+
+- **New package:** `delaunator` 5.1.0 (with `robust-predicates` 3.0.3). It's a small, widely used triangulation library from Mapbox that makes no network requests.
+- **Delaunay with points inside, instead of only triangulating the outline:** an outline-only triangulation gives long thin slivers that can't bend smoothly. The points inside give Day 7 something to bend.
+- **The mesh is built from the rendered picture, not from the separate parts:** drawn characters (Day 45) will arrive as one picture, so all characters go through the same path.
+- **The plain parts view stays in the code:** the comparison and the tests still use it.
+
+**Open point for Day 7**
+
+- **Gaps narrower than about 7 units may be bridged:** triangles can join two parts across such a gap. The test with a wide gap (15 units) passes. Gajju's legs are 6 units apart, so a triangle could join them. That's invisible at rest, but it could make one leg pull on the other when they move. Day 7 should check this in the pin-dragging view, and either widen the gap in the placeholder art or keep the legs apart in the weights.
+
+**Left over:** nothing.
+
+**For you:** if you like, run `npm run dev` and open http://localhost:5173/?debug=mesh to see the triangles over both characters and the report panel.
+
+**Next:** Day 7, puppet mesh II.
