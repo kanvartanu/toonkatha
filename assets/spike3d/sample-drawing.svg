@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" viewBox="0 0 400 440">
+  <!-- 3D test: a child-style drawing on white paper, to be inflated into 3D. -->
+  <rect width="400" height="440" fill="#ffffff"/>
+  <g stroke="#2a1f3d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M130 70 L112 18 L160 58Z" fill="#ffcf3f"/>
+    <path d="M270 70 L288 18 L240 58Z" fill="#ffcf3f"/>
+    <path d="M150 360 L140 418 L190 418 L188 362Z" fill="#7a4fd6"/>
+    <path d="M212 362 L210 418 L262 418 L250 360Z" fill="#7a4fd6"/>
+    <path d="M82 190 C30 170 20 230 40 250 C58 266 78 240 92 228Z" fill="#9b6cf0"/>
+    <path d="M318 190 C370 170 382 228 362 250 C344 268 322 240 308 228Z" fill="#9b6cf0"/>
+    <path d="M200 52 C300 50 336 130 330 220 C326 320 280 372 200 372 C118 372 72 320 70 220 C66 130 100 54 200 52Z" fill="#9b6cf0"/>
+    <path d="M150 250 C140 320 260 320 250 250 C230 270 170 270 150 250Z" fill="#c9b2ff" stroke-width="5"/>
+    <circle cx="160" cy="150" r="34" fill="#ffffff"/>
+    <circle cx="245" cy="150" r="30" fill="#ffffff"/>
+    <circle cx="168" cy="156" r="14" fill="#2a1f3d"/>
+    <circle cx="238" cy="156" r="12" fill="#2a1f3d"/>
+    <path d="M150 210 Q200 250 252 208" fill="none"/>
+  </g>
+  <path d="M182 218 L188 232 L196 220Z M214 222 L220 234 L226 220Z" fill="#ffffff" stroke="#2a1f3d" stroke-width="3"/>
+</svg>

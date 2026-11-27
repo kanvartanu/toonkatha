@@ -6,6 +6,12 @@ export default defineConfig({
   // Everything in assets/ is served as-is and copied into the build, so real
   // art can replace the placeholders by changing files and the manifest only.
   publicDir: 'assets',
+  // 3D TEST (spike): 3d.html is a second page, separate from the app.
+  build: {
+    rollupOptions: {
+      input: { main: 'index.html', spike3d: '3d.html' },
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,

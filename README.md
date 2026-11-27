@@ -135,6 +135,10 @@ All art goes through `assets/manifest.json`. To replace a character's placeholde
 
 **Drawing rule for arms, legs and tails:** let them overlap the body only where they join it (the shoulder, the hip, the base of the tail), with a small gap of at least 2 units along the rest of their length. The parts are merged into one picture before they become a mesh. An arm drawn over the side of the body becomes part of the body, and it can't lift without pulling the body's side along. The placeholder arms hang slightly outward for this reason. 4. Run `npm run test:e2e -- --update-snapshots`. Look at the new screenshots in `tests/e2e/stage.spec.ts-snapshots` before committing.
 
+## 3D test (this branch only)
+
+The `spike-3d` branch has a separate 3D test page, at http://localhost:5173/3d.html. It adds `three` 0.187.0 and `@types/three` 0.187.0, and a `npm run dev:phone` command for opening the page on a phone. See `SPIKE-3D.md` for how to see it and what was found.
+
 ## Trying the stage
 
 `npm run dev` shows the stage with the forest background and the two placeholder characters, Gajju the elephant and Mishti the cat. To see the other placeholder backgrounds, add `?bg=` to the address:

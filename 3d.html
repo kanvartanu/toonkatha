@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Nothing may leave the phone: the page can only load its own files. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'"
+    />
+    <title>ToonKatha 3D test</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #a9dcf5;
+        font-family: system-ui, sans-serif;
+      }
+      #spike {
+        position: fixed;
+        inset: 0;
+      }
+      #spike canvas[data-testid='spike-canvas'] {
+        display: block;
+        touch-action: none;
+      }
+      #panel {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        width: 230px;
+        max-height: calc(100% - 16px);
+        overflow-y: auto;
+        background: rgba(255, 255, 255, 0.88);
+        border-radius: 12px;
+        padding: 10px;
+        font-size: 13px;
+        color: #222;
+        box-sizing: border-box;
+      }
+      #panel.closed > :not(#hide) {
+        display: none;
+      }
+      #panel h2 {
+        font-size: 13px;
+        margin: 10px 0 4px;
+      }
+      #panel button {
+        font: inherit;
+        padding: 5px 8px;
+        margin: 2px 2px 2px 0;
+        border-radius: 8px;
+        border: 1px solid #999;
+        background: #fff;
+      }
+      #panel button.on {
+        background: #ffd84d;
+        border-color: #b38f00;
+      }
+      #panel label {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        margin: 3px 0;
+      }
+      #panel input[type='range'] {
+        flex: 1;
+      }
+      #guide {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 8px;
+        touch-action: none;
+        cursor: grab;
+      }
+      .note {
+        color: #555;
+        font-size: 12px;
+        margin: 2px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="spike" data-testid="spike">
+      <div id="panel">
+        <button id="hide" type="button">Hide or show panel</button>
+        <h2>Moves</h2>
+        <button type="button" data-clip="idle" class="on">Stand</button>
+        <button type="button" data-clip="walk">Walk</button>
+        <button type="button" data-clip="wave">Wave</button>
+        <button type="button" data-clip="dance">Dance</button>
+        <button type="button" id="circle">Walk in a circle</button>
+        <h2>World</h2>
+        <button type="button" id="night">Night</button>
+        <button type="button" id="turn">Turn camera</button>
+        <p class="note">Drag on the scene to look around. Pinch or scroll to zoom.</p>
+        <h2>Child's face</h2>
+        <label>Photo or drawn face <input id="face-file" type="file" accept="image/*" /></label>
+        <canvas id="guide" width="240" height="240"></canvas>
+        <p class="note">
+          Drag the picture so the face fills the oval and the eyes sit on the circles.
+        </p>
+        <label>Zoom <input id="zoom" type="range" min="30" max="300" step="1" value="100" /></label>
+        <label>Turn <input id="spin" type="range" min="-45" max="45" step="1" value="0" /></label>
+        <button type="button" data-face="photo" class="on">Photo face</button>
+        <button type="button" data-face="cartoon">Cartoon face</button>
+        <h2>Child's drawing</h2>
+        <label>Drawing <input id="drawing-file" type="file" accept="image/*" /></label>
+        <p class="note">A photo of a drawing on plain paper works best.</p>
+        <p id="fps" class="note" data-testid="fps">Measuring speed</p>
+      </div>
+    </div>
+    <script type="module" src="/src/spike3d/main.ts"></script>
+  </body>
+</html>
