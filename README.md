@@ -103,3 +103,7 @@ Only the `app` packages (`preact` and `zod`) go into the app bundle. None of the
 | `tests/e2e`      | Playwright screen tests                                   |
 | `tests/fixtures` | Sample files used by the tests                            |
 | `scripts`        | Command-line tools (library validator, export and import) |
+
+## Rules the tools enforce
+
+- **All randomness goes through `src/random.ts`.** ESLint fails if `Math.random`, `crypto.getRandomValues`, `crypto.randomUUID`, `crypto.randomBytes` or `crypto.randomInt` is used anywhere else. Seeded randomness is what lets the same seed always give the same episode.

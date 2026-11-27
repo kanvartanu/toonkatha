@@ -112,3 +112,59 @@
 **For you:** nothing needed today. If you want, look over the sample story pattern in `tests/fixtures/formats/pattern.json`. It's test data only, with `"approved": false`, and it shows the shape the real patterns will have from Day 21.
 
 **Next:** Day 3, seeded random numbers.
+
+## Day 3 - Seeded random numbers
+
+**Status:** done (2026-11-27)
+
+**What was built** (all in `src/random.ts`)
+
+- **`generateChildSeed()`:** the child's random number. It's made once per child from the device's secure random source, as 16 hex characters (64 bits). It's the only place in the app that uses true randomness.
+- **`makeEpisodeSeed({ characterIds, episodeNumber, childSeed })`:** gives a seed like `gajju|mishti|3|a1b2c3d4e5f60718`.
+  - It checks the ids and requires the two characters to be different.
+  - It requires the episode number to be 1 to 100.
+  - It checks the child seed's format.
+  - Character order matters: character 1 is the hero, and swapping the pair gives different episodes.
+- **`Random`:** a seeded generator.
+  - It turns the seed string into four numbers with the cyrb128 hash, then generates with sfc32. Both are small, well-known and fast.
+  - **Helpers:**
+    - `next()`: a number from 0 to 1
+    - `int(min, max)`: both ends included, and every value equally likely
+    - `chance(p)`
+    - `pick(list)`
+    - `pickMany(list, n)`: n different items
+    - `shuffle(list)`: returns a copy and leaves the original alone
+  - **`fork(label)`:** a separate generator for one part of the work, such as "pattern" or "lines". It depends only on the seed and the label. So if a later change makes one part draw more numbers, the other parts of every episode stay the same.
+- **An ESLint rule:** it blocks `Math.random` and crypto random calls everywhere except `src/random.ts`, so all randomness in the app has to go through this module.
+
+**Test results**
+
+- **Typecheck:** passed.
+- **Lint:** passed.
+- **Unit tests:** 106 passed, 0 failed. 40 are new today, 36 for `Random` and the seeds and 4 for the ESLint rule.
+- **Screen tests:** 2 passed, 0 failed (phone and tablet).
+- **Build:** passed.
+
+**What the tests cover**
+
+- **Same seed, same numbers:** the same seed gives the same 1,000 numbers, and different seeds differ.
+- **Golden values:** fixed numbers are recorded for a known seed. If the hash or the generator ever changes, this test fails. That matters because such a change would quietly change every child's episodes.
+- **Helpers:** ranges, rough fairness, edge cases, and errors for bad input.
+- **Seeds:** 4 pairs × 3 children × 100 episodes give 1,200 different seeds and 1,200 different number sequences.
+- **The ESLint rule:** it blocks the calls in app code and allows them in `src/random.ts`.
+
+**Decisions**
+
+- **A test I fixed during the run:** my first version of the 1,200-seed test required every seed's first number to be different, and it failed with 1,199 of 1,200.
+  - Two different seeds (`gajju|mishti|52|0000…` and `gajju|mishti|32|0123…`) happen to share their first 32-bit number. Their second numbers already differ.
+  - With 32-bit numbers, a match like this is expected now and then, so the test was asking for something that isn't guaranteed.
+  - The test now compares the first 4 numbers of each seed, and there's a new test that records this exact case.
+  - This was a mistake in a test written today, not a bug in the generator, and the test is no weaker for the change.
+- **No new packages.**
+- **`src/random.ts` sits at the top of `src`**, next to `config.ts`, because the engine, story and UI code all use it.
+
+**Left over:** nothing.
+
+**For you:** nothing needed today.
+
+**Next:** Day 4, the stage.
