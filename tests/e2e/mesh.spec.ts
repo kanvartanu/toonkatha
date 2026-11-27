@@ -21,6 +21,64 @@ test('both characters pass the mesh check in the debug view', async ({ page }) =
   expect(errors).toEqual([]);
 });
 
+type Page = import('@playwright/test').Page;
+type ScreenPoint = { x: number; y: number };
+
+async function pinsOf(page: Page, id: string): Promise<Record<string, ScreenPoint>> {
+  return JSON.parse((await page.getByTestId(`bend-${id}`).getAttribute('data-pins')) ?? '{}');
+}
+
+async function dragPinBy(
+  page: Page,
+  id: string,
+  pin: string,
+  dx: number,
+  dy: number,
+): Promise<void> {
+  const start = (await pinsOf(page, id))[pin]!;
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  for (let step = 1; step <= 8; step++) {
+    await page.mouse.move(start.x + (dx * step) / 8, start.y + (dy * step) / 8);
+  }
+  await page.mouse.up();
+}
+
+test('dragging a pin bends the character without folding the mesh', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/?debug=mesh');
+  const bend = page.getByTestId('bend-char-gajju');
+  await expect(bend).toBeVisible({ timeout: 60_000 });
+
+  // Turning the left arm 25 degrees outwards around the shoulder is well inside
+  // its safe range. The turn is worked out from the pins on screen, so it is
+  // the same on phone and tablet.
+  const pins = await pinsOf(page, 'char-gajju');
+  const shoulder = pins['shoulder-left']!;
+  const hand = pins['hand-left']!;
+  const turn = (25 * Math.PI) / 180;
+  const vx = hand.x - shoulder.x;
+  const vy = hand.y - shoulder.y;
+  const target = {
+    x: shoulder.x + Math.cos(turn) * vx - Math.sin(turn) * vy,
+    y: shoulder.y + Math.sin(turn) * vx + Math.cos(turn) * vy,
+  };
+  await dragPinBy(page, 'char-gajju', 'hand-left', target.x - hand.x, target.y - hand.y);
+  await expect(bend).toHaveAttribute('data-last-fraction', '1.000');
+  const moved = (await pinsOf(page, 'char-gajju'))['hand-left']!;
+  // Screen positions are rounded to whole pixels, so allow 3 pixels.
+  expect(Math.hypot(moved.x - target.x, moved.y - target.y)).toBeLessThan(3);
+  await expect(bend).toHaveAttribute('data-flipped', '0');
+
+  // A huge drag goes past the safe range: the pin stops and the mesh stays whole.
+  await dragPinBy(page, 'char-gajju', 'hand-left', 200, 300);
+  await expect(bend).toHaveAttribute('data-flipped', '0');
+  expect(Number(await bend.getAttribute('data-smallest'))).toBeGreaterThanOrEqual(0.1);
+  expect(Number(await bend.getAttribute('data-last-fraction'))).toBeLessThan(1);
+  expect(errors).toEqual([]);
+});
+
 test('the comparison notices a mesh with missing triangles', async ({ page }) => {
   await page.goto('/?bg=forest');
   await expect(page.getByTestId('stage')).toHaveAttribute('data-characters', '2', {

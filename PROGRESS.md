@@ -384,3 +384,97 @@
 **For you:** if you like, run `npm run dev` and open http://localhost:5173/?debug=mesh to see the triangles over both characters and the report panel.
 
 **Next:** Day 7, puppet mesh II.
+
+## Day 7 - Puppet mesh II
+
+**Status:** done, with one decision for you (below).
+
+**What was built**
+
+- **Pins and poses (`src/engine/puppet/skeleton.ts`):**
+  - Pins sit on joints, each with a parent pin. The line from parent to pin is a bone.
+  - A pose is a turn angle for each bone, relative to its parent, plus an offset for the whole puppet. Turning a bone carries everything below it along.
+  - Dragging a pin turns its bone to point at the finger, keeping its length. Dragging the root pin moves the whole puppet.
+- **Pins for the placeholder characters (`src/engine/puppet/from-parts.ts`):** taken from each part's pivot in the manifest.
+  - **Pins:** root (hips), chest, neck, head top, shoulders, hands, hips (one per leg), feet, tail base and tail tip.
+  - **Day 8 replaces this** with rig files.
+- **Weights (`src/engine/puppet/weights.ts`):** each mesh point gets up to 4 bones.
+  - Distance is measured along the mesh, not in a straight line, so a point on one leg is far from the other leg's bone.
+  - Weights fall off as 1 / (distance + 1)³, and a bone stops pulling entirely once it's 16 units further away than the point's nearest bone.
+- **Bending (`src/engine/puppet/skin.ts`):** each point moves by the weighted mix of its bones' movements (standard 2D skinning). `checkBend` reports flipped triangles and the smallest and largest change in triangle size.
+- **Safe dragging (`src/engine/puppet/puppet.ts`):** a drag stops at the furthest point where every triangle is still the right way round and at least 10% of its rest size. Moving a pin can never fold the mesh.
+- **The debug view, `?debug=mesh`:**
+  - Each character shows its pins (yellow, with the root in orange) and bones, which you can drag with the mouse or a finger.
+  - The wireframe follows the bend.
+  - The panel shows flipped triangles, the smallest triangle, and when a drag was stopped short.
+
+**Changes to Day 6 work**
+
+- **The mesh now uses a constrained triangulation** (new package `@kninnug/constrainautor`). The outline's sides become triangle sides, so no triangle ever crosses the outline.
+  - Gaps, holes and thin notches stay open by construction, which fixes Day 6's open point: triangles could join Gajju's legs.
+  - My first fix for the legs (checking each triangle side against the shape) left 420 drawing pixels of Mishti uncovered in the debug view, around her whiskers and ears. The unit-test shapes had passed. The constrained triangulation fixed that too.
+  - If smoothing would make two outlines cross, those outlines keep their exact pixel steps, which can't cross.
+- **Mesh settings, now shared in `DEFAULT_MESH_OPTIONS`:** a margin of 1 unit (was 2) and a smoothing tolerance of 0.5 units (was 1). Gaps wider than 2 units stay open.
+- **Mesh sizes now:** Gajju 764 triangles from 521 points, Mishti 748 from 543. Both still have 0 uncovered pixels and a 0.00% difference from the parts.
+- **The placeholder arms are redrawn:** they hang 20° outward from the shoulder, so they touch the body only there. In the original art the arms overlapped the side of the body along their whole length, so in the merged mesh an arm couldn't lift without pulling the body's side.
+  - The 6 reference screenshots were made again because of this, and I looked at them.
+  - The README now has a drawing rule for real art: arms, legs and tails overlap the body only where they join it.
+
+**Test results**
+
+- **Typecheck:** passed.
+- **Lint:** passed.
+- **Unit tests:** 295 passed, 0 failed. 46 are new today:
+  - **Skeleton:** pin order, bad skeletons rejected, forward movement, dragging.
+  - **Weights:** every weight is positive and they add up to 1, on 3 sample puppets (an arm, a body with legs 6 units apart, a 5-spiked star). One leg's points get under 2% from the other leg's bones (measured: 0%).
+  - **Bending:**
+    - The rest pose changes nothing, and moving or turning the whole puppet keeps every triangle's size.
+    - Every joint turns ±10° on its own without folding.
+    - Poses with every joint turned up to 6° at once never fold (200 random poses per puppet).
+    - The free arm bends ±45° at the elbow and the hand.
+    - Each leg swings 30° outward, and both together.
+  - **Safe dragging:** 300 random drags per sample puppet never flip a triangle or squash one below 10%, and some drags really do hit the limit.
+  - **Meshes:** legs 12 pixels apart are never joined. All 11 sample shapes are still fully covered with the constrained triangulation.
+- **Screen tests:** 20 passed, 0 failed, on two full runs in a row.
+  - New: in the debug view, turning Gajju's arm 25° moves the hand to within 3 pixels of where it should be, with no flipped triangles. A huge drag stops early and leaves the mesh whole.
+- **Build:** passed.
+
+**Tests I changed after they failed: please check these**
+
+- **"Every joint can turn 20°" became 10°, and "walk-like poses up to 12°" became 6°.** I picked 20° and 12° before measuring. They also turned the short connecting bones (root to hip) and neighbouring star spikes into each other. On the sample with legs 6 units apart, that pushes one leg into the other, which can't be done in 2D without folding, whatever the weights.
+  - **Measured minimums:** 13° for single joints, and no folds for combined poses up to 6° (up to 8° on the body).
+  - **Bigger turns with room are tested separately:** the free arm at ±45° (measured 58° or more), and the legs swinging outward by 30° (measured 49° and 87°).
+- **Two of my new screen-test numbers were in fixed screen pixels and failed on the phone**, where the stage is drawn smaller. The arm turn is now worked out from the pins' screen positions. The check is stricter than before: the hand must land within 3 pixels of its target.
+
+**How far the real characters bend (the decision)**
+
+Measured in the browser: how far each pin turns before any triangle folds (+ and − are the two directions, in degrees).
+
+| Pin        | Gajju   | Mishti  |
+| ---------- | ------- | ------- |
+| head top   | +21/−27 | +7/−9   |
+| left hand  | +50/−11 | +16/−6  |
+| right hand | +6/−23  | +9/−11  |
+| left foot  | +64/−18 | +22/−25 |
+| tail tip   | +69/−7  | +43/−6  |
+| chest      | +2/−13  | +3/−9   |
+
+- **Where the limits come from:** the folds happen in narrow notches where two parts nearly touch, such as the head against the shoulders, the armpits and the tail root. Turning one part pushes it into the other. Allowing small invisible folds helps only a little (I measured that too).
+- **The underlying reason:** the cut-out art has parts lying on top of each other, like the head over the body. Merged into one mesh, one part can't slide over another.
+- **My recommendation:** give built-in and photo characters one mesh per part, drawn in their layer order. Each part bends around its own pin and slides over the others, as in cut-out animation, so there's no folding at the notches and joints have their full range. Drawn characters, which arrive as one picture, keep the single mesh. This changes the plan's "one mesh per character", so I haven't done it without your OK. If you agree, it fits into Day 8 (rig format), which defines the joints per character anyway.
+
+**Decisions**
+
+- **New package:** `@kninnug/constrainautor` 4.1.0 (ISC licence). It's small, adds constrained edges to Delaunator output, and makes no network requests. Its own types fail the strict checks, so `tsconfig.json` points at a small declaration in `src/types/constrainautor.d.ts`.
+- **Distances along the mesh, plus the 16-unit reach:** this stops one leg pulling the other. Without the reach, a lower-leg point took 8.6% from the other leg's bones, and with it, 0%. I removed an averaging ("smoothing") step that I had added on a guess: measuring showed it let the legs pull on each other again and didn't reduce folding.
+- **Dragging stops before folding**, instead of allowing folds.
+
+**Left over:** nothing for Day 7. The per-part mesh question is open (above).
+
+**For you:**
+
+1. **Decide on the per-part meshes** (my recommendation is yes).
+2. **Try it, if you like:** run `npm run dev`, open http://localhost:5173/?debug=mesh, and drag the yellow pins.
+3. **For your real art:** follow the README's drawing rule, where arms, legs and tails overlap the body only where they join it.
+
+**Next:** Day 8, rig format.

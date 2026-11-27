@@ -50,6 +50,13 @@ export const SHAPES: Record<string, Mask> = {
     (x, y) =>
       circle(120, 90, 70)(x, y) || box(70, 120, 105, 240)(x, y) || box(135, 120, 170, 240)(x, y),
   ),
+  // Legs 12 pixels apart, like Gajju's legs at 2 pixels per unit.
+  'body with close legs': drawShape(
+    240,
+    260,
+    (x, y) =>
+      circle(120, 90, 70)(x, y) || box(72, 120, 114, 240)(x, y) || box(126, 120, 168, 240)(x, y),
+  ),
   'one pixel': drawShape(20, 20, box(10, 10, 11, 11)),
   'corner-touching squares': drawShape(
     60,

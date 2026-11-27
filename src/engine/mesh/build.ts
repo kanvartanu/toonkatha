@@ -1,6 +1,15 @@
+import Constrainautor from '@kninnug/constrainautor';
 import Delaunator from 'delaunator';
 import type { Point } from '../../formats/common';
-import { densifyLoop, growMask, isInside, simplifyLoop, traceOutlines, type Mask } from './outline';
+import {
+  densifyLoop,
+  growMask,
+  isInside,
+  simplifyLoop,
+  traceOutlines,
+  type Loop,
+  type Mask,
+} from './outline';
 
 export interface MeshOptions {
   // Distance between mesh points, in pixels.
@@ -13,6 +22,11 @@ export interface MeshOptions {
   tolerance: number;
 }
 
+// For pictures at 2 pixels per unit: points 14 units apart, a 1-unit margin and
+// outlines smoothed by at most half a unit. Gaps in the drawing wider than
+// twice the margin (2 units) stay open.
+export const DEFAULT_MESH_OPTIONS: MeshOptions = { spacing: 28, margin: 2, tolerance: 1 };
+
 // Triangles over a picture. Positions are in the picture's pixels.
 export interface MeshData {
   width: number;
@@ -21,23 +35,38 @@ export interface MeshData {
   indices: Uint32Array;
 }
 
+// The outline is triangulated with its sides kept as triangle sides
+// (constrained Delaunay), so no triangle ever crosses the outline: gaps
+// between legs, holes and thin notches stay open, and every triangle is
+// either fully inside the shape or fully outside it.
 export function buildMesh(mask: Mask, options: MeshOptions): MeshData {
   const { spacing, margin, tolerance } = options;
   if (!(tolerance < margin)) {
     throw new Error('buildMesh: tolerance must be smaller than margin');
   }
   const shape = growMask(mask, margin);
+  const loops = smoothOutlines(traceOutlines(shape), tolerance).map((loop) =>
+    densifyLoop(loop, spacing),
+  );
+
   const points: Point[] = [];
-  const seen = new Set<string>();
-  const addPoint = (point: Point) => {
+  const indexOf = new Map<string, number>();
+  const addPoint = (point: Point): number => {
     const id = `${point.x.toFixed(3)},${point.y.toFixed(3)}`;
-    if (seen.has(id)) return;
-    seen.add(id);
+    const existing = indexOf.get(id);
+    if (existing !== undefined) return existing;
+    indexOf.set(id, points.length);
     points.push(point);
+    return points.length - 1;
   };
 
-  for (const loop of traceOutlines(shape)) {
-    for (const point of densifyLoop(simplifyLoop(loop, tolerance), spacing)) addPoint(point);
+  const edges: [number, number][] = [];
+  for (const loop of loops) {
+    const ids = loop.map(addPoint);
+    ids.forEach((from, i) => {
+      const to = ids[(i + 1) % ids.length] as number;
+      if (from !== to) edges.push([from, to]);
+    });
   }
 
   const half = spacing / 2;
@@ -67,35 +96,112 @@ export function buildMesh(mask: Mask, options: MeshOptions): MeshData {
     (p) => p.x,
     (p) => p.y,
   );
-  // Smoothing can move a side of the outline up to `tolerance` outside the
-  // shape, so the middles of triangle sides are checked against a slightly
-  // bigger shape.
-  const loose = growMask(mask, margin + Math.ceil(tolerance) + 1);
+  new Constrainautor(delaunay).constrainAll(edges);
+
   const kept: number[] = [];
   const triangles = delaunay.triangles;
   for (let t = 0; t < triangles.length; t += 3) {
     const a = points[triangles[t] as number] as Point;
     const b = points[triangles[t + 1] as number] as Point;
     const c = points[triangles[t + 2] as number] as Point;
-    if (triangleIsInside(shape, loose, a, b, c)) {
+    const area = Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / 2;
+    const middle = { x: (a.x + b.x + c.x) / 3, y: (a.y + b.y + c.y) / 3 };
+    if (area > 1e-6 && insideLoops(middle, loops)) {
       kept.push(triangles[t] as number, triangles[t + 1] as number, triangles[t + 2] as number);
     }
   }
   return compact(points, kept, mask.width, mask.height);
 }
 
-// A triangle belongs to the shape when its middle is inside, and the middles
-// of its sides are inside the slightly bigger shape. Checking the sides drops
-// triangles that bridge a gap, such as the space between two legs.
-function triangleIsInside(shape: Mask, loose: Mask, a: Point, b: Point, c: Point): boolean {
-  const area = Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / 2;
-  if (area < 1e-6) return false;
-  return (
-    isInside(shape, (a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3) &&
-    isInside(loose, (a.x + b.x) / 2, (a.y + b.y) / 2) &&
-    isInside(loose, (b.x + c.x) / 2, (b.y + c.y) / 2) &&
-    isInside(loose, (c.x + a.x) / 2, (c.y + a.y) / 2)
+// Smooths each outline, except outlines that would then cross another
+// outline (or themselves): those keep their exact pixel steps, which never
+// cross.
+function smoothOutlines(loops: Loop[], tolerance: number): Loop[] {
+  const smooth = loops.map((loop) => simplifyLoop(loop, tolerance));
+  const crossing = crossingLoops(smooth);
+  return smooth.map((loop, index) => (crossing.has(index) ? (loops[index] as Loop) : loop));
+}
+
+interface Side {
+  loop: number;
+  index: number;
+  a: Point;
+  b: Point;
+}
+
+function crossingLoops(loops: Loop[]): Set<number> {
+  const sides: Side[] = loops.flatMap((loop, l) =>
+    loop.map((a, index) => ({ loop: l, index, a, b: loop[(index + 1) % loop.length] as Point })),
   );
+  const crossing = new Set<number>();
+  for (let i = 0; i < sides.length; i++) {
+    const s = sides[i] as Side;
+    for (let j = i + 1; j < sides.length; j++) {
+      const t = sides[j] as Side;
+      if (s.loop === t.loop) {
+        const size = (loops[s.loop] as Loop).length;
+        const neighbours =
+          Math.abs(s.index - t.index) === 1 || Math.abs(s.index - t.index) === size - 1;
+        if (neighbours) continue;
+      }
+      if (sidesCross(s.a, s.b, t.a, t.b)) {
+        crossing.add(s.loop);
+        crossing.add(t.loop);
+      }
+    }
+  }
+  return crossing;
+}
+
+function orientation(a: Point, b: Point, c: Point): number {
+  return Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+}
+
+// True when the two sides cross or touch anywhere other than a shared end.
+function sidesCross(a: Point, b: Point, c: Point, d: Point): boolean {
+  const same = (p: Point, q: Point) => p.x === q.x && p.y === q.y;
+  if (same(a, c) || same(a, d) || same(b, c) || same(b, d)) return false;
+  if (
+    Math.max(a.x, b.x) < Math.min(c.x, d.x) ||
+    Math.max(c.x, d.x) < Math.min(a.x, b.x) ||
+    Math.max(a.y, b.y) < Math.min(c.y, d.y) ||
+    Math.max(c.y, d.y) < Math.min(a.y, b.y)
+  ) {
+    return false;
+  }
+  const o1 = orientation(a, b, c);
+  const o2 = orientation(a, b, d);
+  const o3 = orientation(c, d, a);
+  const o4 = orientation(c, d, b);
+  if (o1 !== o2 && o3 !== o4) return true;
+  const onSide = (p: Point, q: Point, r: Point) =>
+    Math.min(p.x, q.x) <= r.x &&
+    r.x <= Math.max(p.x, q.x) &&
+    Math.min(p.y, q.y) <= r.y &&
+    r.y <= Math.max(p.y, q.y);
+  return (
+    (o1 === 0 && onSide(a, b, c)) ||
+    (o2 === 0 && onSide(a, b, d)) ||
+    (o3 === 0 && onSide(c, d, a)) ||
+    (o4 === 0 && onSide(c, d, b))
+  );
+}
+
+// Even-odd rule: inside the shape when a ray from the point crosses the
+// outlines an odd number of times (holes are outlines too).
+function insideLoops(point: Point, loops: Loop[]): boolean {
+  let inside = false;
+  for (const loop of loops) {
+    for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+      const a = loop[i] as Point;
+      const b = loop[j] as Point;
+      if (a.y > point.y !== b.y > point.y) {
+        const x = a.x + ((point.y - a.y) * (b.x - a.x)) / (b.y - a.y);
+        if (point.x < x) inside = !inside;
+      }
+    }
+  }
+  return inside;
 }
 
 function compact(points: Point[], kept: number[], width: number, height: number): MeshData {

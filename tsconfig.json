@@ -15,7 +15,10 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@kninnug/constrainautor": ["./src/types/constrainautor.d.ts"]
+    }
   },
   "include": ["src", "tests", "vite.config.ts", "playwright.config.ts", "eslint.config.js"]
 }

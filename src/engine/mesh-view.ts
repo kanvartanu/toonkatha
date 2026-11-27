@@ -1,17 +1,13 @@
 import { Container, Graphics, MeshSimple, Rectangle, type Renderer, type Texture } from 'pixi.js';
 import type { CharacterArt, PartName } from '../formats/manifest';
 import { buildPartsContainer } from './character-view';
-import { buildMesh, type MeshData, type MeshOptions } from './mesh/build';
+import { DEFAULT_MESH_OPTIONS, buildMesh, type MeshData } from './mesh/build';
 import { maskFromAlpha, type Mask } from './mesh/outline';
 import { feetOf } from './parts';
 
 // The character is drawn into one picture at this many pixels per unit, and
 // the mesh is built from that picture.
 export const MESH_RESOLUTION = 2;
-
-// In picture pixels: points 14 units apart, a 2-unit margin around the
-// drawing, and outlines smoothed by at most 1 unit.
-export const MESH_OPTIONS: MeshOptions = { spacing: 28, margin: 4, tolerance: 2 };
 
 export interface CharacterMesh {
   art: CharacterArt;
@@ -52,7 +48,7 @@ export function buildCharacterMesh(
   const texture = renderParts(renderer, art, textures);
   const { pixels, width, height } = renderer.extract.pixels(texture);
   const drawing = maskFromAlpha(pixels, width, height);
-  const mesh = buildMesh(drawing, MESH_OPTIONS);
+  const mesh = buildMesh(drawing, DEFAULT_MESH_OPTIONS);
 
   const vertices = new Float32Array(mesh.positions.length);
   const uvs = new Float32Array(mesh.positions.length);
@@ -71,30 +67,31 @@ export function buildCharacterMesh(
   return { art, texture, drawing, mesh, vertices, uvs, view, meshView };
 }
 
-// Lines along every triangle side, in character units, for the debug view.
-export function buildWireframe(character: CharacterMesh): Graphics {
-  const { mesh } = character;
-  const g = new Graphics({ label: 'wireframe' });
-  const at = (index: number) => [
-    (mesh.positions[index * 2] as number) / MESH_RESOLUTION,
-    (mesh.positions[index * 2 + 1] as number) / MESH_RESOLUTION,
-  ];
-  for (let t = 0; t < mesh.indices.length; t += 3) {
-    const [ax = 0, ay = 0] = at(mesh.indices[t] as number);
-    const [bx = 0, by = 0] = at(mesh.indices[t + 1] as number);
-    const [cx = 0, cy = 0] = at(mesh.indices[t + 2] as number);
+// Draws lines along every triangle side, and the mesh points, for the debug
+// view. `vertices` are in character units (rest or bent).
+export function drawWireframe(g: Graphics, indices: Uint32Array, vertices: Float32Array): Graphics {
+  g.clear();
+  const at = (index: number) => [vertices[index * 2] as number, vertices[index * 2 + 1] as number];
+  for (let t = 0; t < indices.length; t += 3) {
+    const [ax = 0, ay = 0] = at(indices[t] as number);
+    const [bx = 0, by = 0] = at(indices[t + 1] as number);
+    const [cx = 0, cy = 0] = at(indices[t + 2] as number);
     g.moveTo(ax, ay).lineTo(bx, by).lineTo(cx, cy).closePath();
   }
   g.stroke({ width: 1, color: 0xe03131, alpha: 0.8, pixelLine: true });
-  for (let i = 0; i < mesh.positions.length; i += 2) {
-    g.circle(
-      (mesh.positions[i] as number) / MESH_RESOLUTION,
-      (mesh.positions[i + 1] as number) / MESH_RESOLUTION,
-      1.5,
-    );
+  for (let i = 0; i < vertices.length; i += 2) {
+    g.circle(vertices[i] as number, vertices[i + 1] as number, 1.5);
   }
   g.fill(0x1864ab);
   return g;
+}
+
+export function buildWireframe(character: CharacterMesh): Graphics {
+  return drawWireframe(
+    new Graphics({ label: 'wireframe' }),
+    character.mesh.indices,
+    character.vertices,
+  );
 }
 
 export interface Comparison {

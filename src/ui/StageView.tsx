@@ -2,14 +2,12 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { AssetLibrary } from '../engine/assets';
 import type { PlaceholderBackground } from '../engine/backgrounds';
 import { STAGE_WIDTH } from '../engine/layout';
-import { checkMesh, type MeshReport } from '../engine/mesh/check';
-import {
-  buildCharacterMesh,
-  buildWireframe,
-  compareMeshToParts,
-  type Comparison,
-} from '../engine/mesh-view';
+import { checkMesh } from '../engine/mesh/check';
+import { buildCharacterMesh, compareMeshToParts } from '../engine/mesh-view';
+import { PuppetView } from '../engine/puppet-view';
 import { Stage } from '../engine/stage';
+import { MeshDebugPanel, type CharacterMeshReport } from './MeshDebugPanel';
+import { attachPinDragging } from './pin-dragging';
 
 export type DebugMode = 'mesh' | null;
 
@@ -19,24 +17,9 @@ interface Props {
   debug?: DebugMode;
 }
 
-export interface CharacterMeshReport extends MeshReport, Comparison {
-  id: string;
-}
-
-// The mesh debug view passes when every character is fully covered, has no
-// bad or overlapping triangles, and looks the same as its parts (under 1% of
-// the pixels compared).
-export const MAX_MESH_DIFFERENCE = 0.01;
-
-export function meshReportPasses(report: CharacterMeshReport): boolean {
-  return (
-    report.triangles > 0 &&
-    report.compared > 0 &&
-    report.uncovered === 0 &&
-    report.badTriangles === 0 &&
-    report.overlapping === 0 &&
-    report.difference < MAX_MESH_DIFFERENCE
-  );
+interface DebugState {
+  reports: CharacterMeshReport[];
+  puppets: PuppetView[];
 }
 
 // Spreads the characters evenly around the middle of the stage.
@@ -50,7 +33,8 @@ export function StageView({ background, characters, debug = null }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<Stage | null>(null);
   const [shownCharacters, setShownCharacters] = useState(0);
-  const [reports, setReports] = useState<CharacterMeshReport[] | null>(null);
+  const [debugState, setDebugState] = useState<DebugState | null>(null);
+  const [, setBendCount] = useState(0);
 
   useEffect(() => {
     const element = host.current;
@@ -79,6 +63,7 @@ export function StageView({ background, characters, debug = null }: Props) {
   useEffect(() => {
     if (!stage) return;
     let cancelled = false;
+    let stopDragging: (() => void) | null = null;
     const ids = characterKey ? characterKey.split(',') : [];
     const spots = characterSpots(ids.length);
     (async () => {
@@ -94,25 +79,29 @@ export function StageView({ background, characters, debug = null }: Props) {
         textures,
         character: buildCharacterMesh(stage.renderer, art, textures),
       }));
-      let found: CharacterMeshReport[] | null = null;
+      let found: DebugState | null = null;
       if (debug === 'mesh') {
-        found = built.map(({ character, textures }) => {
-          character.view.addChild(buildWireframe(character));
-          return {
+        found = {
+          reports: built.map(({ character, textures }) => ({
             id: character.art.id,
             ...checkMesh(character.mesh, character.drawing),
             ...compareMeshToParts(stage.renderer, character, textures),
-          };
-        });
+          })),
+          puppets: built.map(({ character }) => new PuppetView(character, true)),
+        };
+        stopDragging = attachPinDragging(stage, found.puppets, () =>
+          setBendCount((count) => count + 1),
+        );
       }
       stage.setCharacters(
         built.map(({ character }, index) => ({ view: character.view, x: spots[index] ?? 0 })),
       );
       setShownCharacters(built.length);
-      setReports(found);
+      setDebugState(found);
     })();
     return () => {
       cancelled = true;
+      stopDragging?.();
     };
   }, [stage, characterKey, debug]);
 
@@ -126,23 +115,7 @@ export function StageView({ background, characters, debug = null }: Props) {
         data-background={stage ? background : ''}
         data-characters={String(shownCharacters)}
       />
-      {reports && <MeshReportPanel reports={reports} />}
+      {debugState && <MeshDebugPanel reports={debugState.reports} puppets={debugState.puppets} />}
     </>
-  );
-}
-
-function MeshReportPanel({ reports }: { reports: CharacterMeshReport[] }) {
-  const passes = reports.every(meshReportPasses);
-  return (
-    <div class="debug-panel" data-testid="mesh-report" data-passes={String(passes)}>
-      <strong>Mesh check: {passes ? 'pass' : 'FAIL'}</strong>
-      {reports.map((report) => (
-        <div key={report.id} data-testid={`mesh-report-${report.id}`}>
-          {report.id}: {report.triangles} triangles, {report.vertices} points, uncovered{' '}
-          {report.uncovered}, bad {report.badTriangles}, overlapping {report.overlapping},
-          difference {(report.difference * 100).toFixed(2)}% of {report.compared} pixels
-        </div>
-      ))}
-    </div>
   );
 }

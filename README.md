@@ -66,30 +66,33 @@ Tools on the computer (used on Day 1):
 
 Packages (pinned exactly in `package.json`). This table must match `package.json`.
 
-| Package                  | Version | Type | Used for                                                                     |
-| ------------------------ | ------- | ---- | ---------------------------------------------------------------------------- |
-| `preact`                 | 11.2.0  | app  | UI components                                                                |
-| `zod`                    | 4.6.7   | app  | Checking data formats (added Day 2)                                          |
-| `pixi.js`                | 8.23.0  | app  | Drawing the cartoon stage with WebGL (Day 4)                                 |
-| `delaunator`             | 5.1.0   | app  | Triangulating character meshes (Day 6). Brings in `robust-predicates` 3.0.3. |
-| `vite`                   | 8.4.0   | dev  | Dev server and build                                                         |
-| `@preact/preset-vite`    | 2.10.6  | dev  | Preact support in Vite                                                       |
-| `typescript`             | 6.0.3   | dev  | Types                                                                        |
-| `vitest`                 | 5.1.2   | dev  | Unit tests                                                                   |
-| `jsdom`                  | 31.0.1  | dev  | Browser-like page for unit tests                                             |
-| `@playwright/test`       | 1.65.1  | dev  | Screen tests (Chromium build 1255)                                           |
-| `eslint`                 | 10.15.0 | dev  | Code checks                                                                  |
-| `@eslint/js`             | 10.0.1  | dev  | ESLint's recommended rules                                                   |
-| `typescript-eslint`      | 8.74.0  | dev  | ESLint for TypeScript                                                        |
-| `eslint-config-prettier` | 10.1.8  | dev  | Turns off ESLint rules that clash with Prettier                              |
-| `prettier`               | 3.10.1  | dev  | Formatting                                                                   |
-| `globals`                | 17.14.0 | dev  | Browser and Node globals for ESLint                                          |
-| `cross-env`              | 10.1.0  | dev  | Sets `PLAYWRIGHT_BROWSERS_PATH` on Windows                                   |
-| `@types/node`            | 24.19.4 | dev  | Node types for config files                                                  |
+| Package                   | Version | Type | Used for                                                                                                                    |
+| ------------------------- | ------- | ---- | --------------------------------------------------------------------------------------------------------------------------- |
+| `preact`                  | 11.2.0  | app  | UI components                                                                                                               |
+| `zod`                     | 4.6.7   | app  | Checking data formats (added Day 2)                                                                                         |
+| `pixi.js`                 | 8.23.0  | app  | Drawing the cartoon stage with WebGL (Day 4)                                                                                |
+| `delaunator`              | 5.1.0   | app  | Triangulating character meshes (Day 6). Brings in `robust-predicates` 3.0.3.                                                |
+| `@kninnug/constrainautor` | 4.1.0   | app  | Keeps the outline's sides as triangle sides (Day 7). Its types are replaced by `src/types/constrainautor.d.ts` (see below). |
+| `vite`                    | 8.4.0   | dev  | Dev server and build                                                                                                        |
+| `@preact/preset-vite`     | 2.10.6  | dev  | Preact support in Vite                                                                                                      |
+| `typescript`              | 6.0.3   | dev  | Types                                                                                                                       |
+| `vitest`                  | 5.1.2   | dev  | Unit tests                                                                                                                  |
+| `jsdom`                   | 31.0.1  | dev  | Browser-like page for unit tests                                                                                            |
+| `@playwright/test`        | 1.65.1  | dev  | Screen tests (Chromium build 1255)                                                                                          |
+| `eslint`                  | 10.15.0 | dev  | Code checks                                                                                                                 |
+| `@eslint/js`              | 10.0.1  | dev  | ESLint's recommended rules                                                                                                  |
+| `typescript-eslint`       | 8.74.0  | dev  | ESLint for TypeScript                                                                                                       |
+| `eslint-config-prettier`  | 10.1.8  | dev  | Turns off ESLint rules that clash with Prettier                                                                             |
+| `prettier`                | 3.10.1  | dev  | Formatting                                                                                                                  |
+| `globals`                 | 17.14.0 | dev  | Browser and Node globals for ESLint                                                                                         |
+| `cross-env`               | 10.1.0  | dev  | Sets `PLAYWRIGHT_BROWSERS_PATH` on Windows                                                                                  |
+| `@types/node`             | 24.19.4 | dev  | Node types for config files                                                                                                 |
 
 TypeScript is on 6.0.3, not 7.x, because `typescript-eslint` 8.74.0 supports TypeScript below 6.1 only.
 
-Only the `app` packages (`preact`, `zod`, `pixi.js` and `delaunator`) go into the app bundle. None of the packages make network requests from the app. PixiJS only fetches files the app asks it to load, and a screen test checks that the stage makes no requests outside the app.
+`@kninnug/constrainautor` ships its TypeScript source as its types, and that source fails this project's strict checks. `tsconfig.json` points TypeScript at a small declaration in `src/types/constrainautor.d.ts` instead, which covers only the parts the app uses. Vite still bundles the real package.
+
+Only the `app` packages (`preact`, `zod`, `pixi.js`, `delaunator` and `@kninnug/constrainautor`) go into the app bundle. None of the packages make network requests from the app. PixiJS only fetches files the app asks it to load, and a screen test checks that the stage makes no requests outside the app.
 
 ## Folders
 
@@ -129,7 +132,8 @@ All art goes through `assets/manifest.json`. To replace a character's placeholde
    - `pivot`: the joint the part turns around, such as a shoulder for an arm
    - `z`: the drawing order, lower first
 3. Run `npm test`. It catches missing files, wrong sizes and parts that stick out or have their pivot outside the part.
-4. Run `npm run test:e2e -- --update-snapshots`. Look at the new screenshots in `tests/e2e/stage.spec.ts-snapshots` before committing.
+
+**Drawing rule for arms, legs and tails:** let them overlap the body only where they join it (the shoulder, the hip, the base of the tail), with a small gap of at least 2 units along the rest of their length. The parts are merged into one picture before they become a mesh. An arm drawn over the side of the body becomes part of the body, and it can't lift without pulling the body's side along. The placeholder arms hang slightly outward for this reason. 4. Run `npm run test:e2e -- --update-snapshots`. Look at the new screenshots in `tests/e2e/stage.spec.ts-snapshots` before committing.
 
 ## Trying the stage
 
@@ -153,3 +157,10 @@ Characters are drawn as triangle meshes, so they can bend later. To see the tria
   - how much the mesh drawing differs from the original parts (must be under 1%)
 
 The panel says "pass" or "FAIL".
+
+The debug view also shows each character's **pins**: yellow circles on the joints, with the root pin at the hips in orange, joined by dark bone lines. Drag a pin with the mouse or a finger:
+
+- **The root pin** moves the whole character.
+- **Any other pin** turns its bone around the pin above it, carrying everything below it along, and the mesh bends with it.
+
+A drag stops at the furthest point that keeps every triangle the right way round and at least 10% of its size. The panel shows when a drag was stopped short. Reload the page to go back to the rest pose.

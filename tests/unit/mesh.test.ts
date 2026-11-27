@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMesh, type MeshOptions } from '../../src/engine/mesh/build';
+import { DEFAULT_MESH_OPTIONS, buildMesh, type MeshOptions } from '../../src/engine/mesh/build';
 import { checkMesh, coveredMask } from '../../src/engine/mesh/check';
 import {
   countInside,
@@ -15,7 +15,7 @@ import {
 } from '../../src/engine/mesh/outline';
 import { SHAPES, drawShape } from './mesh-shapes';
 
-const OPTIONS: MeshOptions = { spacing: 28, margin: 4, tolerance: 2 };
+const OPTIONS: MeshOptions = DEFAULT_MESH_OPTIONS;
 
 describe('maskFromAlpha', () => {
   it('marks pixels above the alpha threshold', () => {
@@ -188,6 +188,14 @@ describe('buildMesh on sample shapes', () => {
     const mesh = buildMesh(SHAPES['body with two legs']!, OPTIONS);
     const covered = coveredMask(mesh);
     expect(isInside(covered, 120, 230)).toBe(false);
+  });
+
+  it('never joins two legs 12 pixels apart with a triangle', () => {
+    const mesh = buildMesh(SHAPES['body with close legs']!, OPTIONS);
+    const covered = coveredMask(mesh);
+    const bridged: number[] = [];
+    for (let y = 175; y < 240; y++) if (isInside(covered, 120, y)) bridged.push(y);
+    expect(bridged).toEqual([]);
   });
 
   it('keeps two separate shapes separate', () => {

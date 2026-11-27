@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { meshReportPasses, type CharacterMeshReport } from '../../src/ui/StageView';
+import { meshReportPasses, type CharacterMeshReport } from '../../src/ui/MeshDebugPanel';
 
 const good: CharacterMeshReport = {
   id: 'char-x',
