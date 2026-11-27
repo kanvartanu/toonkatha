@@ -1,5 +1,5 @@
 import { Application, Container } from 'pixi.js';
-import { buildPlaceholderBackground, type PlaceholderBackground } from './backgrounds';
+import { GROUND_Y, buildPlaceholderBackground, type PlaceholderBackground } from './backgrounds';
 import { computeLayout, type StageLayout } from './layout';
 
 export const LAYER_NAMES = ['background', 'characters', 'captions'] as const;
@@ -57,6 +57,15 @@ export class Stage {
     for (const child of this.layers.background.removeChildren()) child.destroy({ children: true });
     this.layers.background.addChild(buildPlaceholderBackground(name));
     this.currentBackground = name;
+  }
+
+  // Replaces the characters on stage. Each one stands on the ground at its x.
+  setCharacters(characters: readonly { view: Container; x: number }[]): void {
+    for (const child of this.layers.characters.removeChildren()) child.destroy({ children: true });
+    for (const { view, x } of characters) {
+      view.position.set(x, GROUND_Y);
+      this.layers.characters.addChild(view);
+    }
   }
 
   destroy(): void {

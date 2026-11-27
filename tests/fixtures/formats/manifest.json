@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "kind": "character-art",
+      "id": "char-blob",
+      "size": { "width": 100, "height": 200 },
+      "parts": [
+        {
+          "name": "body",
+          "path": "characters/blob/body.svg",
+          "position": { "x": 20, "y": 80 },
+          "size": { "width": 60, "height": 120 },
+          "pivot": { "x": 50, "y": 190 },
+          "z": 0
+        },
+        {
+          "name": "head",
+          "path": "characters/blob/head.svg",
+          "position": { "x": 10, "y": 0 },
+          "size": { "width": 80, "height": 90 },
+          "pivot": { "x": 50, "y": 85 },
+          "z": 1
+        }
+      ]
+    }
+  ]
+}

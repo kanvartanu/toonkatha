@@ -6,8 +6,8 @@ import { APP_NAME, LANGUAGES } from '../../src/config';
 // jsdom has no WebGL, so the PixiJS stage is replaced here. The real stage is
 // covered by the Playwright tests in tests/e2e/stage.spec.ts.
 vi.mock('../../src/ui/StageView', () => ({
-  StageView: ({ background }: { background: string }) => (
-    <div data-testid="stage" data-background={background} />
+  StageView: ({ background, characters }: { background: string; characters: string[] }) => (
+    <div data-testid="stage" data-background={background} data-characters={characters.join(',')} />
   ),
 }));
 
@@ -23,6 +23,13 @@ describe('App', () => {
     render(<App />, container);
     const stage = container.querySelector('[data-testid="stage"]');
     expect(stage?.getAttribute('data-background')).toBe('forest');
+  });
+
+  it('puts the two placeholder characters on the stage', () => {
+    const container = document.createElement('div');
+    render(<App />, container);
+    const stage = container.querySelector('[data-testid="stage"]');
+    expect(stage?.getAttribute('data-characters')).toBe('char-gajju,char-mishti');
   });
 });
 

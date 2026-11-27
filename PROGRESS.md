@@ -224,3 +224,77 @@
 **For you:** if you like, run `npm run dev` and open the three `?bg=` addresses from the README to see the stage. On a phone this only works after Day 18 (the Android app).
 
 **Next:** Day 5, assets and placeholder characters.
+
+## Day 5 - Assets and placeholder characters
+
+**Status:** done (2026-11-27)
+
+**What was built**
+
+- **The asset manifest:** `assets/manifest.json`, with its format in `src/formats/manifest.ts`. Each character's art entry lists its parts, and each part has these fields:
+  - `path`
+  - `size`
+  - `position`: the top-left corner in the character
+  - `pivot`: the joint it turns around
+  - `z`: the drawing order
+- **What the format checks:**
+  - Paths are lowercase and stay inside the assets folder, with no `..` and no web addresses.
+  - Ids are unique, and each part appears once.
+  - `head` and `body` are required.
+  - Parts stay inside the character, and each pivot is inside its part.
+- **The assets folder is now Vite's public folder:** everything in it is served as-is and copied into the build. Real art replaces the placeholders by changing files and the manifest only, with no code changes. The steps are in the README.
+- **The loader, `src/engine/assets.ts`:**
+  - It loads and checks the manifest, and gives a clear error if the manifest is missing or invalid.
+  - It loads each part's SVG as a PixiJS texture at 2 pixels per stage unit, so parts stay sharp on high-density screens.
+- **Two placeholder built-in characters:** Gajju (a grey elephant) and Mishti (a purple cat).
+  - Each is 300 × 420 units with its feet at the bottom middle, split into 7 SVG parts: head, body, both arms, both legs and the tail.
+  - The SVGs are hand-written, self-contained shapes.
+- **`src/engine/character-view.ts`:** builds a character from its parts. Each part is placed around its own pivot, ready for the moves in Days 9 and 10, and the character is positioned by its feet.
+- **On screen:** `Stage.setCharacters` puts characters on the ground line, and the app now shows Gajju and Mishti side by side in the middle of the stage.
+
+**Test results**
+
+- **Typecheck:** passed.
+- **Lint:** passed.
+- **Unit tests:** 190 passed, 0 failed. 61 are new today:
+  - **The real manifest:**
+    - It's valid, and every file exists.
+    - Both characters have all 7 parts.
+    - Each of the 14 SVGs is the size the manifest says.
+    - No SVG loads other files or runs scripts.
+  - **The manifest format:** invalid variants and bad paths, each caught.
+  - **The loader:** with a stand-in for fetching files.
+  - **Part placement maths and drawing order.**
+  - **Character spacing on the stage.**
+- **Screen tests:** 14 passed, 0 failed, on two full runs in a row.
+  - **New:** a test checks that the two characters stand on stage and that the manifest and all 14 SVGs load from the app's own server.
+  - **Extended:** the requests test now also fails on any page error.
+- **Build:** passed. `dist` contains the manifest and the SVGs.
+- **Screenshot review:** I made all 6 reference screenshots again, because the stage now shows the characters, and looked at each one. Both characters stand on the ground line on all 3 backgrounds, on phone and tablet.
+
+**Problems found and fixed today**
+
+- **The river screenshot on the phone kept failing:** "screenshot not stable within 5 seconds".
+  - I measured before changing anything. Each full phone screenshot takes 3 to 5 seconds, and repeated screenshots were identical byte for byte. So the picture was stable, and the 5-second default left no time for the two matching shots Playwright needs.
+  - Screenshots now get 20 seconds, and each screenshot test gets 60 seconds in total. The pixel tolerance (1%) is unchanged.
+- **The resize test failed once in a full run:** it passed 8 out of 8 times on its own.
+  - The test browser draws the stage at only 5 to 15 frames a second, against 60 for a blank page. It uses SwiftShader, which renders WebGL on the CPU. PixiJS resizes on the next frame, so a resize took about 5.4 seconds, just over the 5-second limit.
+  - The resize check now waits up to 15 seconds. It still checks the exact size.
+
+**Decisions**
+
+- **No new packages.**
+- **Parts instead of a single image:** the placeholders are split into parts with pivots, as the plan says. Day 6 and Day 7 turn character images into meshes, and the parts and pivots give those days a clear starting point.
+- **No code-drawn backgrounds in the manifest yet:** the backgrounds stay code-drawn placeholders. Day 77 (the art pipeline) adds background images to the manifest.
+- **Mishti's tail:** the plan's example is a "wobbly purple cat", so I made Mishti purple.
+
+**For later (Day 19, speed)**
+
+- **The frame-rate test needs a fair measure:** this machine's test browser renders WebGL in software at 5 to 15 frames a second, which says nothing about a phone's GPU. Day 19's frame-rate test needs a threshold that makes sense for software rendering, or a check on a real device.
+- **The stage redraws every frame even when nothing moves:** drawing only when something changes would save battery on phones.
+
+**Left over:** nothing.
+
+**For you:** if you like, run `npm run dev` and look at the two placeholder characters. When your real BulutvKids character art is ready, the README's "Replacing placeholder art" steps show how to swap it in with no code changes.
+
+**Next:** Day 6, puppet mesh I.

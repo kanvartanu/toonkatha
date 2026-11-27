@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "kind": "character-art",
+      "id": "char-gajju",
+      "size": { "width": 300, "height": 420 },
+      "parts": [
+        {
+          "name": "tail",
+          "path": "characters/gajju/tail.svg",
+          "position": { "x": 205, "y": 270 },
+          "size": { "width": 70, "height": 60 },
+          "pivot": { "x": 215, "y": 290 },
+          "z": 0
+        },
+        {
+          "name": "leg-left",
+          "path": "characters/gajju/leg-left.svg",
+          "position": { "x": 95, "y": 318 },
+          "size": { "width": 52, "height": 100 },
+          "pivot": { "x": 121, "y": 330 },
+          "z": 1
+        },
+        {
+          "name": "leg-right",
+          "path": "characters/gajju/leg-right.svg",
+          "position": { "x": 153, "y": 318 },
+          "size": { "width": 52, "height": 100 },
+          "pivot": { "x": 179, "y": 330 },
+          "z": 1
+        },
+        {
+          "name": "body",
+          "path": "characters/gajju/body.svg",
+          "position": { "x": 75, "y": 175 },
+          "size": { "width": 150, "height": 165 },
+          "pivot": { "x": 150, "y": 330 },
+          "z": 2
+        },
+        {
+          "name": "arm-left",
+          "path": "characters/gajju/arm-left.svg",
+          "position": { "x": 40, "y": 200 },
+          "size": { "width": 50, "height": 110 },
+          "pivot": { "x": 75, "y": 215 },
+          "z": 3
+        },
+        {
+          "name": "arm-right",
+          "path": "characters/gajju/arm-right.svg",
+          "position": { "x": 210, "y": 200 },
+          "size": { "width": 50, "height": 110 },
+          "pivot": { "x": 225, "y": 215 },
+          "z": 3
+        },
+        {
+          "name": "head",
+          "path": "characters/gajju/head.svg",
+          "position": { "x": 45, "y": 15 },
+          "size": { "width": 210, "height": 195 },
+          "pivot": { "x": 150, "y": 195 },
+          "z": 4
+        }
+      ]
+    },
+    {
+      "kind": "character-art",
+      "id": "char-mishti",
+      "size": { "width": 300, "height": 420 },
+      "parts": [
+        {
+          "name": "tail",
+          "path": "characters/mishti/tail.svg",
+          "position": { "x": 195, "y": 230 },
+          "size": { "width": 95, "height": 125 },
+          "pivot": { "x": 205, "y": 345 },
+          "z": 0
+        },
+        {
+          "name": "leg-left",
+          "path": "characters/mishti/leg-left.svg",
+          "position": { "x": 104, "y": 328 },
+          "size": { "width": 44, "height": 90 },
+          "pivot": { "x": 126, "y": 338 },
+          "z": 1
+        },
+        {
+          "name": "leg-right",
+          "path": "characters/mishti/leg-right.svg",
+          "position": { "x": 152, "y": 328 },
+          "size": { "width": 44, "height": 90 },
+          "pivot": { "x": 174, "y": 338 },
+          "z": 1
+        },
+        {
+          "name": "body",
+          "path": "characters/mishti/body.svg",
+          "position": { "x": 88, "y": 195 },
+          "size": { "width": 124, "height": 150 },
+          "pivot": { "x": 150, "y": 335 },
+          "z": 2
+        },
+        {
+          "name": "arm-left",
+          "path": "characters/mishti/arm-left.svg",
+          "position": { "x": 62, "y": 210 },
+          "size": { "width": 40, "height": 100 },
+          "pivot": { "x": 92, "y": 222 },
+          "z": 3
+        },
+        {
+          "name": "arm-right",
+          "path": "characters/mishti/arm-right.svg",
+          "position": { "x": 198, "y": 210 },
+          "size": { "width": 40, "height": 100 },
+          "pivot": { "x": 208, "y": 222 },
+          "z": 3
+        },
+        {
+          "name": "head",
+          "path": "characters/mishti/head.svg",
+          "position": { "x": 50, "y": 25 },
+          "size": { "width": 200, "height": 185 },
+          "pivot": { "x": 150, "y": 205 },
+          "z": 4
+        }
+      ]
+    }
+  ]
+}

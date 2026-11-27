@@ -92,29 +92,47 @@ Only the `app` packages (`preact`, `zod` and `pixi.js`) go into the app bundle. 
 
 ## Folders
 
-| Folder           | What goes there                                           |
-| ---------------- | --------------------------------------------------------- |
-| `src/formats`    | Data formats (zod schemas and their TypeScript types)     |
-| `src/engine`     | Stage, puppets, moves, timeline, camera, audio            |
-| `src/story`      | Story patterns, generator, checker, grammar               |
-| `src/ui`         | Screens and components                                    |
-| `src/storage`    | Saving on the device (IndexedDB)                          |
-| `assets`         | Real art and narration that replace the placeholders      |
-| `test-assets`    | Test photos that you add yourself                         |
-| `tests/unit`     | Vitest unit tests                                         |
-| `tests/e2e`      | Playwright screen tests                                   |
-| `tests/fixtures` | Sample files used by the tests                            |
-| `scripts`        | Command-line tools (library validator, export and import) |
+| Folder           | What goes there                                                                          |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| `src/formats`    | Data formats (zod schemas and their TypeScript types)                                    |
+| `src/engine`     | Stage, puppets, moves, timeline, camera, audio                                           |
+| `src/story`      | Story patterns, generator, checker, grammar                                              |
+| `src/ui`         | Screens and components                                                                   |
+| `src/storage`    | Saving on the device (IndexedDB)                                                         |
+| `assets`         | Art and sound, listed in `assets/manifest.json`. Served as-is and copied into the build. |
+| `test-assets`    | Test photos that you add yourself                                                        |
+| `tests/unit`     | Vitest unit tests                                                                        |
+| `tests/e2e`      | Playwright screen tests                                                                  |
+| `tests/fixtures` | Sample files used by the tests                                                           |
+| `scripts`        | Command-line tools (library validator, export and import)                                |
 
 ## Rules the tools enforce
 
 - **All randomness goes through `src/random.ts`.** ESLint fails if `Math.random`, `crypto.getRandomValues`, `crypto.randomUUID`, `crypto.randomBytes` or `crypto.randomInt` is used anywhere else. Seeded randomness is what lets the same seed always give the same episode.
 - **Screen tests run one browser at a time.** The stage uses WebGL, which the test browser draws in software on the CPU. Several browsers at once starve each other and time out. This is set with `workers: 1` in `playwright.config.ts`.
 - **Reference screenshots belong to one operating system.** They're saved as `*-win32.png`. On another system, Playwright would need its own set.
+- **Screen tests give the stage extra time.** The test browser draws WebGL in software, at about 5 to 15 frames a second, and a full phone screenshot takes 3 to 5 seconds. So screenshots get 20 seconds and resizing gets 15. The pixel comparisons are as strict as before. Real phones draw with their GPU and are much faster.
+- **Every file in the manifest must exist, and SVG art must be self-contained.** Unit tests check that each SVG part:
+  - has exactly the size the manifest gives
+  - loads no other files and runs no scripts
+
+## Replacing placeholder art
+
+All art goes through `assets/manifest.json`. To replace a character's placeholder art, there are no code changes:
+
+1. Put the new SVG files in `assets/characters/<name>/`, one per part: `head`, `body`, `arm-left`, `arm-right`, `leg-left`, `leg-right`, `tail`. Only `head` and `body` are required.
+2. In the manifest, for each part, update these fields (in the character's own coordinates, 300 × 420 for the placeholders, with the feet at the bottom middle):
+   - `path`
+   - `size`: the SVG's width and height
+   - `position`: the top-left corner in the character
+   - `pivot`: the joint the part turns around, such as a shoulder for an arm
+   - `z`: the drawing order, lower first
+3. Run `npm test`. It catches missing files, wrong sizes and parts that stick out or have their pivot outside the part.
+4. Run `npm run test:e2e -- --update-snapshots`. Look at the new screenshots in `tests/e2e/stage.spec.ts-snapshots` before committing.
 
 ## Trying the stage
 
-`npm run dev` shows the stage with the forest background. To see the other placeholder backgrounds, add `?bg=` to the address:
+`npm run dev` shows the stage with the forest background and the two placeholder characters, Gajju the elephant and Mishti the cat. To see the other placeholder backgrounds, add `?bg=` to the address:
 
 - http://localhost:5173/?bg=forest
 - http://localhost:5173/?bg=river

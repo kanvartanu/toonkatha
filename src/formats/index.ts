@@ -4,14 +4,16 @@ import { Body } from './body';
 import { Character } from './character';
 import { Episode } from './episode';
 import { Item } from './item';
+import { Manifest } from './manifest';
 import { StoryPattern } from './pattern';
 import { Place } from './place';
 import { Rig } from './rig';
 
-export { Bag, Body, Character, Episode, Item, Place, Rig, StoryPattern };
+export { Bag, Body, Character, Episode, Item, Manifest, Place, Rig, StoryPattern };
 export * from './common';
 
 export const formats = {
+  manifest: Manifest,
   character: Character,
   rig: Rig,
   body: Body,
