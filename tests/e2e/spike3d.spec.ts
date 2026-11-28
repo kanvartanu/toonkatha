@@ -203,3 +203,64 @@ test('a room picture behind the characters, in both looks', async ({ page }, tes
   expect(watch.outside).toEqual([]);
   expect(watch.errors).toEqual([]);
 });
+
+test('a character is built from a sheet of front, back and side views', async ({ page }) => {
+  const watch = watchOutside(page);
+  const spike = await openSpike(page);
+  // A simple three-view sheet, drawn here so no picture file is needed.
+  const base64 = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 840;
+    canvas.height = 520;
+    const c = canvas.getContext('2d')!;
+    c.fillStyle = '#fcfbfa';
+    c.fillRect(0, 0, 840, 520);
+    const person = (cx: number, side: boolean) => {
+      c.fillStyle = '#f0b98d';
+      c.beginPath();
+      c.arc(cx, 150, side ? 66 : 70, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#e8483d';
+      c.fillRect(cx - (side ? 36 : 60), 232, side ? 72 : 120, 138);
+      if (!side) {
+        c.fillRect(cx - 88, 232, 176, 16);
+        c.fillStyle = '#f0b98d';
+        c.fillRect(cx - 88, 236, 20, 114);
+        c.fillRect(cx + 68, 236, 20, 114);
+      }
+      c.fillStyle = '#3fa66b';
+      if (side) c.fillRect(cx - 28, 370, 56, 110);
+      else {
+        c.fillRect(cx - 48, 370, 40, 110);
+        c.fillRect(cx + 8, 370, 40, 110);
+      }
+    };
+    person(140, false);
+    person(420, false);
+    person(700, true);
+    const blob = await new Promise<Blob>((resolve) =>
+      canvas.toBlob((b) => resolve(b!), 'image/png'),
+    );
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let text = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(text);
+  });
+  await page.locator('#views-file').setInputFiles({
+    name: 'sheet.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(base64, 'base64'),
+  });
+  await expect(spike).toHaveAttribute('data-model-source', 'views-file', { timeout: 60_000 });
+  await expect(spike).toHaveAttribute('data-views-figures', '3');
+  await expect(spike).toHaveAttribute('data-model-bones', '17');
+  await expect(spike).toHaveAttribute('data-model-missing', '');
+  expect(Number(await spike.getAttribute('data-views-triangles'))).toBeGreaterThan(1000);
+  await page.locator('#solo').click();
+  await expect(spike).toHaveAttribute('data-solo', 'true');
+  await page.locator('[data-clip="wave"]').click();
+  expect(watch.outside).toEqual([]);
+  expect(watch.errors).toEqual([]);
+});

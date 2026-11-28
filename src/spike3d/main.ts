@@ -31,6 +31,7 @@ import { inflate, isClosedShape, maskFromDrawing, type InflatedMesh } from './in
 import { exportGlb, parseGlb, prepareModel, updateModel, type LoadedModel } from './model';
 import { CLIPS, poseAt, type ClipName } from './motion';
 import { makeSampleCharacter } from './sample-rig';
+import { bleedColours, buildFromViews, figureMask, findFigures, makeView, type Box } from './views';
 
 // 3D TEST (spike) page: http://localhost:5173/3d.html
 // Not part of the app yet. Placeholder characters in 3D, real .glb characters
@@ -224,7 +225,24 @@ function setCamera() {
     controls.minAzimuthAngle = -Infinity;
     controls.maxAzimuthAngle = Infinity;
   }
+  if (solo) {
+    // Close up on the one 3D character.
+    camera.position.set(0, 1.05, backdrop === 'room' ? 4.6 : 3.9);
+    controls.target.set(0, 0.7, 0);
+  }
   controls.update();
+}
+
+// Shows only the loaded 3D character, in the middle, close up.
+let solo = false;
+function setSolo(next: boolean) {
+  solo = next && model !== null;
+  for (const character of [elephant, cat, child, drawing]) {
+    if (character) character.root.visible = !solo;
+  }
+  byId('solo').classList.toggle('on', solo);
+  status('solo', String(solo));
+  setCamera();
 }
 
 // Fills the screen with the picture without stretching it.
@@ -290,6 +308,7 @@ let childMode: 'face' | 'avatar' = 'face';
 let avatar: AvatarChoice = loadSavedAvatar();
 
 function allCharacters(): { character: Character3D | null; model: LoadedModel | null }[] {
+  if (solo && model) return [{ character: null, model }];
   return [
     { character: elephant, model: null },
     { character: cat, model: null },
@@ -410,13 +429,22 @@ async function useDrawing(url: string, source: string) {
 
 // A real 3D character from a .glb file.
 async function useModel(buffer: ArrayBuffer, source: string) {
-  const file = await parseGlb(buffer);
+  showModel(await parseGlb(buffer), buffer.byteLength, source, null);
+}
+
+function showModel(
+  file: { scene: THREE.Group; animations: THREE.AnimationClip[] },
+  bytes: number,
+  source: string,
+  firstLine: string | null,
+) {
   if (model) scene.remove(model.root);
-  model = prepareModel(file, buffer.byteLength);
+  model = prepareModel(file, bytes);
   scene.add(model.root);
   const r = model.report;
   const lines = [
-    `${(r.bytes / 1024 / 1024).toFixed(1)} MB, ${r.triangles.toLocaleString()} triangles, largest texture ${r.largestTexture || 'none'}`,
+    firstLine ??
+      `${(r.bytes / 1024 / 1024).toFixed(1)} MB, ${r.triangles.toLocaleString()} triangles, largest texture ${r.largestTexture || 'none'}`,
     `Skeleton: ${r.bonesFound} of 17 bones found${r.missing.length ? `. Missing: ${r.missing.join(', ')}` : ''}`,
     `Face shapes: ${r.faceShapes.length ? r.faceShapes.join(', ') : 'none'}`,
     `Moves in the file: ${r.moves.length ? r.moves.join(', ') : 'none (the app makes its own)'}`,
@@ -428,6 +456,46 @@ async function useModel(buffer: ArrayBuffer, source: string) {
   status('model-face', r.faceShapes.join(','));
   status('model-moves', r.moves.join(','));
   status('model-triangles', r.triangles);
+}
+
+// A character built from a sheet of views: front, back and side, left to right.
+async function useViewsSheet(url: string, source: string) {
+  byId('model-report').textContent = 'Building the character from its views…';
+  const picture = await loadPicture(url);
+  const canvas = document.createElement('canvas');
+  canvas.width = picture.width;
+  canvas.height = picture.height;
+  const context = canvas.getContext('2d', { willReadFrequently: true })!;
+  context.drawImage(picture.image, 0, 0);
+  const pixels = context.getImageData(0, 0, picture.width, picture.height);
+  const sheet = { rgba: pixels.data, width: picture.width, height: picture.height };
+  const mask = figureMask(sheet);
+  const figures = findFigures(mask, sheet.width, sheet.height);
+  status('views-figures', figures.length);
+  if (figures.length < 3) {
+    throw new Error(`Found ${figures.length} views on the sheet; front, back and side are needed`);
+  }
+  const [front, back, side] = figures as [Box, Box, Box];
+  const views = {
+    front: makeView(mask, sheet.width, sheet.height, front, 1),
+    back: makeView(mask, sheet.width, sheet.height, back, -1),
+    side: makeView(mask, sheet.width, sheet.height, side, -1),
+  };
+  pixels.data.set(bleedColours(sheet, mask));
+  context.putImageData(pixels, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  const started = performance.now();
+  const built = buildFromViews(views, texture);
+  const seconds = ((performance.now() - started) / 1000).toFixed(1);
+  showModel(
+    { scene: built.scene, animations: [] },
+    0,
+    source,
+    `Built from ${figures.length} views in ${seconds} s: ${built.triangles.toLocaleString()} triangles`,
+  );
+  status('views-triangles', built.triangles);
 }
 
 async function useTestModel() {
@@ -678,10 +746,16 @@ function onFile(id: string, use: (file: File) => Promise<void>, errorKey: string
 onFile('face-file', (file) => useFacePicture(URL.createObjectURL(file), 'file'), 'face-error');
 onFile('drawing-file', (file) => useDrawing(URL.createObjectURL(file), 'file'), 'drawing-error');
 onFile('room-file', (file) => useRoomPicture(URL.createObjectURL(file), 'file'), 'room-error');
+onFile(
+  'views-file',
+  (file) => useViewsSheet(URL.createObjectURL(file), 'views-file'),
+  'model-error',
+);
 onFile('model-file', async (file) => useModel(await file.arrayBuffer(), 'file'), 'model-error');
 byId('model-test').addEventListener('click', () => {
   useTestModel().catch((error: Error) => status('model-error', error.message));
 });
+byId('solo').addEventListener('click', () => setSolo(!solo));
 byId('hide').addEventListener('click', () => ui.classList.toggle('closed'));
 
 // Drawing every frame.
@@ -765,6 +839,16 @@ async function start() {
   elephant = swap(null, elephant);
   cat = swap(null, cat);
   status('ready', 'true');
+  // ?views=Bulu.jpg builds a character from a sheet in test-assets/views.
+  const viewsName = new URLSearchParams(window.location.search).get('views');
+  if (viewsName && /^[\w.-]+$/.test(viewsName)) {
+    useViewsSheet(`/test-assets/views/${viewsName}`, 'views')
+      .then(() => setSolo(true))
+      .catch((error: Error) => {
+        status('model-error', error.message);
+        byId('model-report').textContent = error.message;
+      });
+  }
   requestAnimationFrame(frame);
 }
 function localStorageHasAvatar(): boolean {
