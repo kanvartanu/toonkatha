@@ -10,3 +10,7 @@ blob-report/
 .env.*
 android/app/build/
 .vite/
+
+# Your own test photos, drawings and 3D files stay on this computer.
+test-assets/*
+!test-assets/README.md

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <!-- 3D test: a placeholder children's room, standing in for an AI-made room picture. -->
+  <rect width="1600" height="560" fill="#ffe3c7"/>
+  <rect y="0" width="1600" height="40" fill="#ffd2a8"/>
+  <g fill="#ffd9b5">
+    <circle cx="120" cy="120" r="16"/><circle cx="420" cy="90" r="12"/><circle cx="1480" cy="140" r="16"/><circle cx="1250" cy="80" r="10"/>
+  </g>
+  <rect x="980" y="110" width="360" height="300" rx="18" fill="#ffffff"/>
+  <rect x="1000" y="130" width="320" height="260" rx="10" fill="#a9dcf5"/>
+  <circle cx="1240" cy="200" r="38" fill="#ffe07a"/>
+  <path d="M1000 330 Q1100 260 1180 320 Q1250 270 1320 320 L1320 390 L1000 390Z" fill="#8cc152"/>
+  <rect x="1155" y="130" width="10" height="260" fill="#ffffff"/>
+  <rect x="980" y="400" width="360" height="22" rx="8" fill="#e9c9a8"/>
+  <rect x="160" y="200" width="420" height="22" rx="8" fill="#c98b5a"/>
+  <rect x="160" y="330" width="420" height="22" rx="8" fill="#c98b5a"/>
+  <rect x="190" y="150" width="40" height="50" rx="6" fill="#e8483d"/>
+  <rect x="236" y="140" width="34" height="60" rx="6" fill="#2f6fd1"/>
+  <rect x="276" y="160" width="44" height="40" rx="6" fill="#3fa66b"/>
+  <circle cx="400" cy="172" r="28" fill="#f2b632"/>
+  <circle cx="480" cy="290" r="38" fill="#d466b8"/>
+  <rect x="200" y="270" width="80" height="60" rx="10" fill="#7a4fd6"/>
+  <path d="M320 330 L360 260 L400 330Z" fill="#ff8a3d"/>
+  <rect y="560" width="1600" height="340" fill="#e0a970"/>
+  <g stroke="#cf9760" stroke-width="4">
+    <line x1="0" y1="640" x2="1600" y2="640"/><line x1="0" y1="740" x2="1600" y2="740"/><line x1="0" y1="850" x2="1600" y2="850"/>
+  </g>
+  <ellipse cx="800" cy="740" rx="560" ry="120" fill="#8ed1c6"/>
+  <ellipse cx="800" cy="740" rx="470" ry="92" fill="#b3e3da"/>
+  <rect x="0" y="548" width="1600" height="18" fill="#f5f0ea"/>
+</svg>

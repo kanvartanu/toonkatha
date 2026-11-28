@@ -137,7 +137,7 @@ All art goes through `assets/manifest.json`. To replace a character's placeholde
 
 ## 3D test (this branch only)
 
-The `spike-3d` branch has a separate 3D test page, at http://localhost:5173/3d.html. It adds `three` 0.187.0 and `@types/three` 0.187.0, and a `npm run dev:phone` command for opening the page on a phone. See `SPIKE-3D.md` for how to see it and what was found.
+The `spike-3d` branch has a separate 3D test page, at http://localhost:5173/3d.html. It adds `three` 0.187.0 and `@types/three` 0.187.0, and a `npm run dev:phone` command for opening the page on a phone. See `SPIKE-3D.md` for how to see it and what was found, and `ART-3D-CHECKLIST.md` for what a 3D character file needs. Your own test files go in `test-assets/`, which is never committed.
 
 ## Trying the stage
 

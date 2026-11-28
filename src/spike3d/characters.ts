@@ -16,6 +16,8 @@ export interface Character3D {
   rest: Map<string, THREE.Euler>;
   // Where the body joint sits when standing still.
   bodyHeight: number;
+  // Eye shapes that close when the character blinks.
+  eyes: THREE.Object3D[];
   height: number;
 }
 
@@ -32,8 +34,38 @@ function toonGradient(): THREE.DataTexture {
   return gradient;
 }
 
+// "soft": smooth, softly lit surfaces, like modern 3D cartoons.
+// "toon": flat shades with dark outlines, like a drawn cartoon.
+export type Look = 'soft' | 'toon';
+let look: Look = 'soft';
+export function setLook(next: Look): void {
+  look = next;
+}
+export function currentLook(): Look {
+  return look;
+}
+
 export function toon(color: THREE.ColorRepresentation, map?: THREE.Texture): THREE.Material {
+  if (look === 'soft') {
+    return new THREE.MeshStandardMaterial({
+      color,
+      map: map ?? null,
+      roughness: 0.6,
+      metalness: 0,
+    });
+  }
   return new THREE.MeshToonMaterial({ color, gradientMap: toonGradient(), map: map ?? null });
+}
+
+// Shiny, wet-looking eyes.
+export function glossy(color: THREE.ColorRepresentation): THREE.Material {
+  if (look === 'toon') return toon(color);
+  return new THREE.MeshPhysicalMaterial({
+    color,
+    roughness: 0.2,
+    clearcoat: 1,
+    clearcoatRoughness: 0.05,
+  });
 }
 
 const outlineMaterial = new THREE.ShaderMaterial({
@@ -49,14 +81,14 @@ const outlineMaterial = new THREE.ShaderMaterial({
 });
 
 // A shape with a dark cartoon outline (a slightly bigger copy drawn inside out).
-function shape(
+export function shape(
   geometry: THREE.BufferGeometry,
   material: THREE.Material,
   outline = true,
 ): THREE.Mesh {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.castShadow = true;
-  if (outline) {
+  if (outline && look === 'toon') {
     const line = new THREE.Mesh(geometry, outlineMaterial);
     line.name = 'outline';
     mesh.add(line);
@@ -64,7 +96,7 @@ function shape(
   return mesh;
 }
 
-function at<T extends THREE.Object3D>(
+export function at<T extends THREE.Object3D>(
   object: T,
   x: number,
   y: number,
@@ -76,12 +108,12 @@ function at<T extends THREE.Object3D>(
   return object;
 }
 
-const ball = (r: number, detail = 24) =>
+export const ball = (r: number, detail = 24) =>
   new THREE.SphereGeometry(r, detail, Math.round(detail * 0.75));
-const rod = (top: number, bottom: number, length: number) =>
+export const rod = (top: number, bottom: number, length: number) =>
   new THREE.CylinderGeometry(top, bottom, length, 16);
 
-class Builder {
+export class Builder {
   readonly joints = new Map<string, THREE.Object3D>();
 
   joint(name: string, parent: THREE.Object3D, x: number, y: number, z: number, rest?: THREE.Euler) {
@@ -97,11 +129,27 @@ class Builder {
   finish(kind: CharacterKind, root: THREE.Group, body: THREE.Group, height: number): Character3D {
     const rest = new Map<string, THREE.Euler>();
     for (const [name, joint] of this.joints) rest.set(name, joint.rotation.clone());
-    return { kind, root, body, joints: this.joints, rest, bodyHeight: body.position.y, height };
+    const eyes: THREE.Object3D[] = [];
+    root.traverse((object) => {
+      if (object.name === 'eye') {
+        object.userData.openY = object.scale.y;
+        eyes.push(object);
+      }
+    });
+    return {
+      kind,
+      root,
+      body,
+      joints: this.joints,
+      rest,
+      bodyHeight: body.position.y,
+      eyes,
+      height,
+    };
   }
 }
 
-function eyes(
+export function eyes(
   parent: THREE.Object3D,
   spread: number,
   y: number,
@@ -110,14 +158,15 @@ function eyes(
   iris?: string,
 ) {
   for (const side of [-1, 1]) {
-    const white = shape(ball(size, 16), toon('#ffffff'));
+    const white = shape(ball(size, 16), glossy('#ffffff'));
+    white.name = 'eye';
     at(white, side * spread, y, z, [1, 1.15, 0.6]);
     parent.add(white);
-    const dot = shape(ball(size * 0.62, 12), toon(iris ?? '#1d1b26'), false);
+    const dot = shape(ball(size * 0.62, 12), glossy(iris ?? '#1d1b26'), false);
     at(dot, 0, -size * 0.1, size * 0.55);
     white.add(dot);
     if (iris) {
-      const pupil = shape(ball(size * 0.32, 10), toon('#141218'), false);
+      const pupil = shape(ball(size * 0.32, 10), glossy('#141218'), false);
       at(pupil, 0, 0, size * 0.42);
       dot.add(pupil);
     }
@@ -380,7 +429,10 @@ export function buildDrawing(
   return b.finish('drawing', root, body, height);
 }
 
-export function applyPose(character: Character3D, pose: Pose3D): void {
+export function applyPose(character: Character3D, pose: Pose3D, blink = 0): void {
+  for (const eye of character.eyes) {
+    eye.scale.y = (eye.userData.openY as number) * (1 - 0.92 * blink);
+  }
   for (const [name, joint] of character.joints) {
     const rest = character.rest.get(name)!;
     const turn = pose.joints[name];

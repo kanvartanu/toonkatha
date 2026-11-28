@@ -36,7 +36,11 @@ To go back to the main work, run `git switch master`.
 
 ## What's on the page
 
-- **Gajju, Mishti, a child and a drawing**, all in 3D with cartoon shading and outlines. Drag on the scene to look around them. Pinch or scroll to zoom.
+- **Gajju, Mishti, a child and a drawing**, all in 3D. Drag on the scene to look around them. Pinch or scroll to zoom.
+- **Two looks:** **Soft 3D** (the default) has smooth, softly lit surfaces, shiny eyes and soft shadows, like modern 3D cartoons. **Cartoon outlines** has flat shades with dark outlines. Everyone blinks.
+- **Park or Room picture:** the room puts a picture behind the characters, with their shadows on its floor. Choose your own picture ("Own room picture"), such as one of your AI-made rooms; it stays on your computer.
+- **3D character (.glb):** choose a real character file, made as described in `ART-3D-CHECKLIST.md`. The panel reports its size, triangles, which skeleton bones and face shapes were found, and the moves inside it. **Load test character** shows a stand-in made in code that goes through the same steps. A character with a human skeleton walks, waves and dances with the app's own moves, blinks, and talks when **Talk** is on. Moves stored in the file are used when their names match.
+- **Make your character:** a separate window to build the child's avatar (skin, hair, hair colour, eyes, clothes, clothes colour and extras), turning live in 3D. **Colours from the face picture** suggests skin and hair colours from the chosen face picture. **Use this character** puts the avatar in the scene, and it's remembered on this device. The parts are placeholders made in code; real ones would be 3D models in the Bulu TV style.
 - **Moves:** Stand, Walk, Wave, Dance and Walk in a circle. The cat's tail swings, the elephant's trunk curls and its ears flap.
 - **Night,** with a moon and stars, and **Turn camera**.
 - **The child's face:** one shared 3D body, with a face from a photo or a drawn face.
@@ -54,7 +58,9 @@ Everything happens in the browser. The page has a security rule that blocks it f
 3. **Photo face:** it looks like the child from the front and from small angles. From the side it stretches, and the edge of the face shows on the head, because a front photo has no side information.
 4. **Cartoon face:** it works from every angle and matches the cartoon world, but looks less like the child's exact face.
 5. **Drawings:** inflating works for any drawing, fully on the device. The shape is always closed, with no holes; a test checks this on several shapes. A drawing has no joints, so it moves as one piece (hop, sway, spin, squash). It can't walk with separate legs unless we find the legs in the drawing.
-6. **The placeholder 3D characters** are built from simple shapes in code, with joints. Turning a hand can't change the belly, and the cat's tail swings more than 45 degrees each way; tests check both. Real characters would be 3D models from an artist, with skeletons and animations.
+6. **Real 3D characters can be moved by the app.** The test character arrives in a T-pose with a Mixamo-style skeleton, like files from free auto-rigging tools. The app finds its bones by name (Mixamo, Blender and other common names), brings the arms down, and walks, waves and dances it. It blinks, talks and smiles through its face shapes. All of this is tested.
+7. **The look is now the art's job.** With the soft lighting, the remaining gap to Bulu TV is the characters themselves: sculpted models with proper faces and hair. See `ART-3D-CHECKLIST.md`.
+8. **The placeholder 3D characters** are built from simple shapes in code, with joints. Turning a hand can't change the belly, and the cat's tail swings more than 45 degrees each way; tests check both. Real characters would be 3D models from an artist, with skeletons and animations.
 
 ## What would be reused if we go 3D
 
@@ -72,8 +78,12 @@ Everything happens in the browser. The page has a security rule that blocks it f
 ## Tests on this branch
 
 - `tests/unit/spike3d.test.ts`: 19 tests covering finding a drawing on paper, inflating it into a closed shape, the moves, the joints, and lining up a face.
-- `tests/e2e/spike3d.spec.ts`: 4 screen tests on phone and tablet:
+- `tests/unit/spike3d-real.test.ts`: 16 tests covering finding skeleton bones by their names from different tools, bringing the arms down from a T-pose, walking and waving a real skeleton, face shapes (blink, talk, smile), fitting a loaded character to the stage, using moves from the file, and the avatar maker (every option builds, stands on the ground, and only real options are accepted from saved data).
+- `tests/e2e/spike3d.spec.ts`: 7 screen tests on phone and tablet:
   - the page draws, with no requests outside the app
   - the moves, night, the face styles and the camera work
   - chosen pictures are used
   - sending data to another server is blocked
+  - a .glb character file is read, with its 17 bones and its face shapes
+  - the avatar choices show at once, are used, and are remembered after a reload
+  - a room picture works in both looks
