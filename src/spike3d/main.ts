@@ -722,7 +722,7 @@ byId('room').addEventListener('click', () => {
     applySceneMood();
     setCamera();
   } else {
-    void useRoomPicture('/spike3d/sample-room.svg', 'sample');
+    void useRoomPicture(`${import.meta.env.BASE_URL}spike3d/sample-room.svg`, 'sample');
   }
 });
 for (const mode of ['photo', 'cartoon'] as const) {
@@ -831,8 +831,8 @@ async function start() {
   status('look', currentLook());
   childMode = localStorageHasAvatar() ? 'avatar' : 'face';
   await Promise.all([
-    useFacePicture('/spike3d/sample-face.svg', 'sample'),
-    useDrawing('/spike3d/sample-drawing.svg', 'sample'),
+    useFacePicture(`${import.meta.env.BASE_URL}spike3d/sample-face.svg`, 'sample'),
+    useDrawing(`${import.meta.env.BASE_URL}spike3d/sample-drawing.svg`, 'sample'),
   ]);
   refreshFace();
   rebuildChild();

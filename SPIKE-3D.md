@@ -7,7 +7,7 @@ This branch (`spike-3d`) is a quick test of whether ToonKatha could be 3D. It is
 Run these in PowerShell:
 
 ```powershell
-cd C:\Tanu\WorkArea\ToonKathaApp\MyCode
+cd toonkatha
 ```
 
 ```powershell
